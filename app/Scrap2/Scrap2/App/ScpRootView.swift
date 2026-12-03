@@ -114,7 +114,7 @@ struct ScpRootView: View {
             ScpAccountView(session: session, reason: accountReason ?? "")
         }
         .sheet(isPresented: $showsScanSheet) {
-            ScpReceiptUploadView()
+            ScpReceiptUploadView(dependencies: dependencies, kitchen: kitchen)
         }
     }
 }
