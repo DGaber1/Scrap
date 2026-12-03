@@ -15,6 +15,7 @@ struct ScpAppDependencies {
     let substitutionFinder: ScpSubstitutionFinder
     let recipeMatcher: ScpRecipeMatcher
     let groceryListBuilder: ScpGroceryListBuilder
+    let receiptRecognizer: any ScpReceiptTextRecognizing
     /// True when recipes come from the real Spoonacular API instead of sample data.
     let usesLiveRecipes: Bool
 
@@ -37,16 +38,20 @@ struct ScpAppDependencies {
             substitutionFinder: ScpSubstitutionFinder(),
             recipeMatcher: ScpRecipeMatcher(),
             groceryListBuilder: ScpGroceryListBuilder(),
+            receiptRecognizer: ScpVisionReceiptRecognizer(),
             usesLiveRecipes: true
         )
     }
 
     /// Sample data, for previews.
     static func preview() -> ScpAppDependencies {
-        makeSample(kitchen: ScpSampleData.kitchen)
+        makeSample(kitchen: ScpSampleData.kitchen, receiptRecognizer: InMemoryScpReceiptRecognizer())
     }
 
-    private static func makeSample(kitchen: ScpKitchen) -> ScpAppDependencies {
+    private static func makeSample(
+        kitchen: ScpKitchen,
+        receiptRecognizer: any ScpReceiptTextRecognizing = ScpVisionReceiptRecognizer()
+    ) -> ScpAppDependencies {
         ScpAppDependencies(
             recipeRepository: InMemoryScpRecipeRepository(),
             ingredientRepository: InMemoryScpIngredientRepository(),
@@ -59,6 +64,7 @@ struct ScpAppDependencies {
             substitutionFinder: ScpSubstitutionFinder(),
             recipeMatcher: ScpRecipeMatcher(),
             groceryListBuilder: ScpGroceryListBuilder(),
+            receiptRecognizer: receiptRecognizer,
             usesLiveRecipes: false
         )
     }

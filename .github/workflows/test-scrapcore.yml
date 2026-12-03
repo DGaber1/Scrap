@@ -1,0 +1,19 @@
+name: Test ScrapCore
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/ScrapCore/**"]
+  pull_request:
+    paths: ["app/ScrapCore/**"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    # A GitHub-hosted Mac, so nobody needs a physical Mac to run the tests.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run ScrapCore unit tests
+        working-directory: app/ScrapCore
+        run: swift test
