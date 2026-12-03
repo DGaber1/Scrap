@@ -21,11 +21,13 @@ struct ScpAppDependencies {
     /// True when recipes come from the real Spoonacular API instead of sample data.
     let usesLiveRecipes: Bool
 
-    /// Uses Spoonacular when `Secrets.plist` holds a key; otherwise sample data,
-    /// so the app always runs.
+    /// Uses Spoonacular when `Secrets.plist` holds a key, and real Supabase accounts when it holds
+    /// a Supabase URL and key; otherwise sample data and preview accounts, so the app always runs.
     static func makeDefault() -> ScpAppDependencies {
-        guard let config = ScpSecretsLoader.load(), config.hasSpoonacularKey else {
-            return makeSample(kitchen: ScpKitchen())
+        let secrets = ScpSecretsLoader.load()
+        let authService = makeAuthService(config: secrets)
+        guard let config = secrets, config.hasSpoonacularKey else {
+            return makeSample(kitchen: ScpKitchen(), authService: authService)
         }
         let client = ScpSpoonacularRecipeClient(config: config)
         return ScpAppDependencies(
@@ -37,7 +39,7 @@ struct ScpAppDependencies {
             communityRepository: InMemoryScpCommunityRepository(),
             feedRepository: InMemoryScpFeedRepository(),
             friendsRepository: InMemoryScpFriendsRepository(),
-            authService: InMemoryScpAuthService(),
+            authService: authService,
             reminderScheduler: ScpLocalNotificationScheduler(),
             substitutionFinder: ScpSubstitutionFinder(),
             recipeMatcher: ScpRecipeMatcher(),
@@ -52,9 +54,16 @@ struct ScpAppDependencies {
         makeSample(kitchen: ScpSampleData.kitchen, receiptRecognizer: InMemoryScpReceiptRecognizer())
     }
 
+    /// Real Supabase accounts when `Secrets.plist` has a Supabase URL and key; preview accounts otherwise.
+    private static func makeAuthService(config: ScpConfig?) -> any ScpAuthService {
+        guard let credentials = config?.supabaseCredentials else { return InMemoryScpAuthService() }
+        return ScpSupabaseAuthService(url: credentials.url, key: credentials.key)
+    }
+
     private static func makeSample(
         kitchen: ScpKitchen,
-        receiptRecognizer: any ScpReceiptTextRecognizing = ScpVisionReceiptRecognizer()
+        receiptRecognizer: any ScpReceiptTextRecognizing = ScpVisionReceiptRecognizer(),
+        authService: any ScpAuthService = InMemoryScpAuthService()
     ) -> ScpAppDependencies {
         ScpAppDependencies(
             recipeRepository: InMemoryScpRecipeRepository(),
@@ -65,7 +74,7 @@ struct ScpAppDependencies {
             communityRepository: InMemoryScpCommunityRepository(),
             feedRepository: InMemoryScpFeedRepository(),
             friendsRepository: InMemoryScpFriendsRepository(),
-            authService: InMemoryScpAuthService(),
+            authService: authService,
             reminderScheduler: ScpNoReminderScheduler(),
             substitutionFinder: ScpSubstitutionFinder(),
             recipeMatcher: ScpRecipeMatcher(),

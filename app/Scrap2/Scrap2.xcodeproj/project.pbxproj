@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		5C0000000000000000000001 /* ScrapCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000002 /* ScrapCore */; };
+		5C0000000000000000000016 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000015 /* Supabase */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,6 +29,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5C0000000000000000000001 /* ScrapCore in Frameworks */,
+				5C0000000000000000000016 /* Supabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -72,6 +74,7 @@
 			name = Scrap2;
 			packageProductDependencies = (
 				5C0000000000000000000002 /* ScrapCore */,
+				5C0000000000000000000015 /* Supabase */,
 			);
 			productName = Scrap2;
 			productReference = 5C0000000000000000000003 /* Scrap2.app */;
@@ -103,6 +106,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				5C000000000000000000000E /* XCLocalSwiftPackageReference "../ScrapCore" */,
+				5C0000000000000000000014 /* XCRemoteSwiftPackageReference "supabase-swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5C0000000000000000000007 /* Products */;
@@ -292,6 +296,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Scrap;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scrap uses the camera to scan grocery receipts.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -327,6 +332,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Scrap;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scrap uses the camera to scan grocery receipts.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -382,10 +388,26 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		5C0000000000000000000014 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.55.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		5C0000000000000000000002 /* ScrapCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ScrapCore;
+		};
+		5C0000000000000000000015 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5C0000000000000000000014 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

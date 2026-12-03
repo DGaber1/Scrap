@@ -41,8 +41,8 @@ struct ScpAccountView: View {
                         .padding(14)
                         .background(ScpColor.card, in: RoundedRectangle(cornerRadius: 14))
 
-                    if session.error != nil {
-                        Text("Check your email and password (6+ characters) and try again.")
+                    if let error = session.error {
+                        Text(message(for: error))
                             .font(ScpFont.caption)
                             .foregroundStyle(ScpColor.missingIngredient)
                     }
@@ -55,9 +55,11 @@ struct ScpAccountView: View {
                     .buttonStyle(ScpPrimaryButtonStyle())
                     .disabled(session.isWorking)
 
-                    Text("Accounts are a preview for now. They last until you close the app, until we connect Supabase.")
-                        .font(ScpFont.caption)
-                        .foregroundStyle(ScpColor.textMuted)
+                    if !session.usesRealAccounts {
+                        Text("Accounts are a preview for now. They last until you close the app, until we connect Supabase.")
+                            .font(ScpFont.caption)
+                            .foregroundStyle(ScpColor.textMuted)
+                    }
                 }
                 .padding(16)
             }
@@ -79,6 +81,15 @@ struct ScpAccountView: View {
             .autocorrectionDisabled()
             .padding(14)
             .background(ScpColor.card, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func message(for error: ScpError) -> String {
+        if error == .invalidInput {
+            return mode == .signUp
+                ? String(localized: "Enter your name, a valid email, and a password of 6+ characters.")
+                : String(localized: "Check your email and password (6+ characters) and try again.")
+        }
+        return error.userMessage
     }
 
     private func submit() async {
