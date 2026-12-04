@@ -16,6 +16,14 @@ public enum ScpError: Error, Equatable, Sendable {
     case invalidData
     /// The caller passed a value that cannot be used (for example zero servings).
     case invalidInput
+    /// Sign-in failed: the email and password don't match an account.
+    case wrongCredentials
+    /// Sign-up failed: an account with that email already exists.
+    case accountExists
+    /// The account was created but its email must be confirmed before signing in.
+    case confirmationRequired
+    /// Too many sign-in or sign-up attempts in a short time.
+    case tooManyAttempts
     /// Anything else. The text is for logs, never shown to the user.
     case unknown(String)
 }

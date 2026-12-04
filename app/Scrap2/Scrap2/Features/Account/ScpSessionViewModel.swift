@@ -16,6 +16,11 @@ final class ScpSessionViewModel {
         self.authService = authService
     }
 
+    /// False while the app uses preview accounts (no Supabase keys in `Secrets.plist`).
+    var usesRealAccounts: Bool {
+        !(authService is InMemoryScpAuthService)
+    }
+
     var user: ScpUser? {
         if case .signedIn(let user) = state { return user }
         return nil

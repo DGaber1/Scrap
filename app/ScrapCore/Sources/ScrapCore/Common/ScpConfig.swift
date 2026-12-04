@@ -20,4 +20,22 @@ public struct ScpConfig: Sendable {
         let key = spoonacularAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
         return !key.isEmpty && !key.hasPrefix("REPLACE")
     }
+
+    /// The Supabase URL and key when both look real (not missing and not the template placeholders).
+    /// Nil means the app should keep using preview accounts.
+    public var supabaseCredentials: (url: URL, key: String)? {
+        guard
+            let url = supabaseURL,
+            url.scheme == "https",
+            let host = url.host?.lowercased(),
+            !host.isEmpty,
+            !host.contains("your-project"),
+            let rawKey = supabaseAnonKey
+        else {
+            return nil
+        }
+        let key = rawKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !key.isEmpty, !key.hasPrefix("REPLACE") else { return nil }
+        return (url, key)
+    }
 }
