@@ -4,11 +4,103 @@
 \index{weekly reports}
 \index{Chapter!Weekly Reports}
 
+\section{Week Report 13 (December 3, 2026)}
+
+\noindent\textbf{1. What We Did This Past Week}
+
+This week, our focus was development. We added a working receipt scanning feature: a user can now take a photo of a grocery receipt, or choose one from their photo library, and the app reads the text on it, pulls out the purchased items, and shows them on a review screen. On that screen the user can fix any names or untick items that are not food, and then add the rest to their kitchen. We also did preliminary work to connect our user accounts to a real database, so that accounts are no longer kept only in memory. This was the first step of moving everything that is currently stored in memory over to Supabase. We also worked on the report: we completed the 4+1 architectural views, identified three user personas from our interview summary, and added a user interface section that matches each screen of the app to the persona it serves. We also updated our deployment diagram to show receipt text recognition as built.
+
+\noindent\textbf{2. What We Will Do Next Week}
+
+Next week, our focus is to use the model-view-controller set-up to split up our project, based on the feedback from our presentation. We also plan to get our automatic build set up and ready for our final demo, so that both our report and our application build automatically.
+
+\noindent\textbf{3. Action Items}
+\begin{itemize}
+\item Use the model-view-controller set-up to split up our project, and decide how it maps onto the MVVM structure we have now.
+\item Add the receipt classes to the class diagram, and add a screenshot of the Scan Receipt screen to the user interface section.
+\item Get the GitHub Actions automatic build working for our report.
+\item Get the GitHub Actions automatic build working for our application.
+\item Make sure the report and the application are both ready, and built automatically, for our final demo.
+\end{itemize}
+
+\noindent\textbf{4. Issues and Risks}
+
+The database connection for user accounts is only preliminary, so accounts and the rest of our in-memory data still need to be moved over completely. Splitting up the project could mean rewriting parts of code that already works, right before our final demo, so we need to do it carefully and test as we go. Our automatic build is still not finished, and it needs to work reliably by the final demo. The receipt scanning feature has so far been tried on only a few receipts, so it will need more testing on receipts from different stores. Our Mac access is still shared and temporary, so the Mac-access risk in Risks and Assumptions remains open.
+
+\section{Week Report 12 (November 19, 2026)}
+
+\noindent\textbf{1. What We Did This Past Week}
+
+This week, we did another round of development on the app and prepared our alpha demo presentation. For the presentation, we recorded a run-through of the alpha, and built a slide deck with a use case diagram, a class diagram that labels each class's responsibility and namespace, a sequence diagram, and a deployment diagram. While preparing it, we redrew those diagrams to follow UML notation more closely: the class diagram now uses specific associations, dependencies, and a realization instead of generic arrows, the use case diagram shows that UC-11 extends UC-12, and the deployment diagram now uses nodes and artifacts. We also added a challenges and risks slide, including that building a social network with friend requests is more complex than we first assumed.
+
+\noindent\textbf{2. What We Will Do Next Week}
+
+Next week, we plan to start applying the feedback from our presentation. We will look into splitting our work into a model-view-controller structure, and we will start switching everything that is currently kept in memory over to being stored in Supabase, so accounts, community posts, and our other data are still there after the app closes. We also plan to keep working with GitHub Actions so that our report and our application are both built automatically.
+
+\noindent\textbf{3. Action Items}
+\begin{itemize}
+\item Look into splitting our code into a model-view-controller structure, based on the feedback from our presentation, and decide what that means for our current MVVM design.
+\item Switch the data that is currently kept in memory, such as accounts and the community feed, to being stored in Supabase.
+\item Finish the GitHub Actions build that automatically builds our report.
+\item Set up a GitHub Actions build that automatically builds our application.
+\end{itemize}
+
+\noindent\textbf{4. Issues and Risks}
+
+Moving our data into Supabase touches accounts, the community feed, and anything else the app keeps in memory today, so it has to be done in small steps to avoid breaking what already works. Building the community features, such as friend requests, is also more complex than we first assumed, which could take more of our time than planned. Changing our architecture based on feedback could mean rewriting parts of our existing code, so we need to decide on it early. Our Mac access is still temporary, so the Mac-access risk in Risks and Assumptions remains open.
+
+\section{Week Report 11 (November 12, 2026)}
+
+\noindent\textbf{1. What We Did This Past Week}
+
+This week, we focused on how we work together and on responding to feedback. We started setting up automatic builds on GitHub, so that every time we push changes to the repository, GitHub rebuilds our report PDF for us without anyone having to compile it by hand. We have the build running, and we are still working through a few errors in it, mostly folder paths and file names that differ between our computers and GitHub's build machine. We also worked through the feedback we received on our recent assignments. For the report, that meant adding an AI directive section with an ID for each directive, including a rule that every diagram uses only horizontal and vertical lines, and crediting the AI assistant as an author in our references. It also meant redrawing our diagrams to follow that rule and replacing the old use case list with a use case diagram whose use cases link to their own use case tables. Finally, we cleaned up our GitHub repository by organizing the files into folders and renaming our report files so that every one uses the \texttt{Scp} prefix, matching the naming convention we already follow for our code.
+
+\noindent\textbf{2. What We Will Do Next Week}
+
+Next week, our goal is to do another round of development toward a working prototype that we can demo at our presentation next Thursday. We plan to build on the screens we already have, fix whatever breaks while we run them in the Simulator, and decide together which parts of the app we can show working from start to finish, so that the demo is a smooth walkthrough rather than a list of features. We also plan to finish our automatic builds so the report and the app both build on every push.
+
+\noindent\textbf{3. Action Items}
+\begin{itemize}
+\item Finish the GitHub automatic build for the report, fixing the remaining folder-path and file-name errors, and confirm it produces the PDF on every push.
+\item Add an automatic build and test run for ScrapCore and ScrapApp on GitHub.
+\item Finish cleaning up the GitHub repository so that the report, the code, and the diagram sources each have one clear folder.
+\item Do another round of development on the app, focused on the parts we will demo.
+\item Pick the demo walkthrough for next Thursday's presentation and practice it end to end in the Simulator.
+\end{itemize}
+
+\noindent\textbf{4. Issues and Risks}
+
+Our demo is next Thursday, so next week's development has to go toward things we can show working, not toward adding new features that are only half finished. We are still behind our original timeline, which planned the remaining core screens by November 5, and we are still aiming for a working prototype on December 3. Our automatic build is not fully working yet, so until it is, we still compile the report by hand. Our Mac access is also still temporary, so the Mac-access risk in Risks and Assumptions remains open.
+
+\section{Week Report 10 (November 5, 2026)}
+
+\noindent\textbf{1. What We Did This Past Week}
+
+This week, we finally got into real development. We got the current version of Xcode running on a Mac we have temporary access to, which ended the three-week Mac and Xcode blocker from Weeks 7 through 9. We then set up our project as the two pieces our Developer Requirements chapter describes: ScrapCore, the platform-independent Swift package that holds our models, recipe matching and ranking, filtering, grocery-list building, serving scaling, guest-versus-account access rules, and Spoonacular client, and ScrapApp, the SwiftUI app. We rebuilt our starter code to follow the chapter's conventions, including the \texttt{Scp} type prefix and the folder structure, and ran ScrapCore's 64 unit tests, which all passed with no failures. We also built our first basic screen, the Home screen, and ran it in the iOS Simulator: a user types in the ingredients they have, taps Find recipes, and sees recipes ranked by how much of each one they can already make, with a match percentage and the missing ingredients highlighted in red. It currently runs on sample recipe data rather than live Spoonacular results. A first recipe detail screen, with a serving-size stepper, is also in the app, but we have not yet walked through it in the Simulator.
+
+\noindent\textbf{2. What We Will Do Next Week}
+
+Next week, we plan to turn on live Spoonacular recipes using our own API key, test and fix the recipe detail screen, begin applying our real visual styling (colors, fonts, and layout) from our UI designs, and start on the Kitchen screen for managing pantry items, equipment, and dietary restrictions. We also plan to put the code on GitHub under our branch and pull-request rules so it no longer lives on a single laptop.
+
+\noindent\textbf{3. Action Items}
+\begin{itemize}
+\item Push the ScrapCore package and the ScrapApp project to our GitHub repository, working on branches that follow the naming convention in the Developer Requirements chapter.
+\item Connect a Spoonacular API key through a configuration file kept out of Git, and confirm the Home screen returns live recipes.
+\item Walk through the recipe detail screen in the Simulator and fix anything that does not work.
+\item Apply our UI designs' colors, fonts, and layout to the Home and recipe detail screens through the design-system files.
+\item Build the Kitchen screen, then the filters sheet and the grocery list screen.
+\item Decide how we will keep reliable Mac access after the current temporary arrangement ends.
+\end{itemize}
+
+\noindent\textbf{4. Issues and Risks}
+
+Real implementation is now underway, but it remains about two weeks behind our timeline, which planned a first end-to-end slice by October 22 and the remaining core screens by November 5. We are still aiming for a working prototype on December 3, so the next two weeks need to go toward the remaining core screens rather than further setup. Our Mac access is only temporary, so the Mac-access risk in Risks and Assumptions remains open: development is moving, but we do not yet have a dependable setup for the rest of the project. Until the code is pushed to GitHub, it exists on a single machine, which is why that is the first action item for next week.
+
 \section{Week Report 9 (October 28, 2026)}
 
 \noindent\textbf{1. What We Did This Past Week}
 
-This week, we shifted our focus to our design review: we finished building out our Milestone 1 design review slide deck, covering our user stories and planned validation, requirements and planned verification, use cases and design diagrams, codes and standards, and constraints and design iteration; practiced delivering it together as a team; and presented it. We also started work on our Milestone 2 presentation. We did not make progress on the Mac-access decision or on real development this week.
+This week, we shifted our focus to our design review: we finished building out our Milestone 1 design review slide deck, covering our user stories and planned validation, requirements and planned verification, use cases and design diagrams, codes and standards, and constraints and design iteration; practiced delivering it together as a team; and presented it. We also started work on our Milestone 2 presentation. Separately, we settled a naming convention for our codebase: every class, struct, enum, and protocol we write gets an \texttt{Scp} prefix, so our own types can never be confused with same-named types from the Swift standard library or from the third-party SDKs we depend on (Supabase, Spoonacular); we updated our Developer Requirements chapter and all four of its UML diagrams to reflect this. We did not make progress on the Mac-access decision or on real development this week.
 
 \noindent\textbf{2. What We Will Do Next Week}
 

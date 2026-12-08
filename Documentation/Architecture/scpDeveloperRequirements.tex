@@ -21,7 +21,7 @@ Scrap uses Model--View--ViewModel (MVVM). The team develops and compiles the app
 \midrule
 Model & ScrapCore & Plain value types (\texttt{struct}/\texttt{enum}) describing Scrap's data: recipes, pantry items, grocery lists, and so on. No behavior beyond simple computed properties. \\
 Domain services & ScrapCore & All business logic: ingredient matching and ranking, filtering, substitutions, serving scaling, grocery-list building, cost estimation, guest/account access rules. Pure, synchronous functions where possible. \\
-Repository protocols & ScrapCore & Interfaces for loading and saving data (\texttt{RecipeRepository}, \texttt{KitchenRepository}, \dots). No knowledge of Supabase or SwiftData. \\
+Repository protocols & ScrapCore & Interfaces for loading and saving data (\texttt{ScpRecipeRepository}, \texttt{ScpKitchenRepository}, \dots). No knowledge of Supabase or SwiftData. \\
 Networking & ScrapCore & The Spoonacular client and its response types (DTOs), built on Foundation's \texttt{URLSession}. \\
 Data adapters & ScrapApp & Concrete repositories that talk to Supabase, SwiftData, and UserNotifications. \\
 ViewModel & ScrapApp & One per screen. Holds screen state, calls domain services and repositories, exposes intent methods to the view. Contains no business rules of its own. \\
@@ -46,11 +46,11 @@ View & ScrapApp & SwiftUI layout only. Renders view-model state and forwards use
 \textit{Source:} \UserStoryRef{US-09}, \UserStoryRef{US-10}, \RequirementRef{REQ-T-02}.
 
 \paragraph{REQ-D-05: Explicit screen state.}
-\ArtifactLabel{Requirement}{REQ-D-05}\index{Requirement!REQ-D-05} Any screen that loads data shall represent its state with the shared generic enum \texttt{ViewState<Value>} with the cases \texttt{idle}, \texttt{loading}, \texttt{loaded(Value)}, \texttt{empty}, and \texttt{failed(ScrapError)}, and every view shall render all five cases. No screen may show a blank area for the \texttt{empty} or \texttt{failed} cases.\\
+\ArtifactLabel{Requirement}{REQ-D-05}\index{Requirement!REQ-D-05} Any screen that loads data shall represent its state with the shared generic enum \texttt{ScpViewState<Value>} with the cases \texttt{idle}, \texttt{loading}, \texttt{loaded(Value)}, \texttt{empty}, and \texttt{failed(ScpError)}, and every view shall render all five cases. No screen may show a blank area for the \texttt{empty} or \texttt{failed} cases.\\
 \textit{Source:} \RequirementRef{REQ-T-11}. \textbf{Rationale:} makes ``no crash, no blank screen'' on a bad Spoonacular response a structural guarantee rather than something each developer must remember.
 
 \paragraph{REQ-D-06: Dependency wiring in one place.}
-\ArtifactLabel{Requirement}{REQ-D-06}\index{Requirement!REQ-D-06} All concrete repositories and clients shall be created in a single \texttt{AppDependencies} type in ScrapApp at launch and passed down to view models. SwiftUI previews and tests shall use in-memory implementations (see REQ-D-16) instead of live services.\\
+\ArtifactLabel{Requirement}{REQ-D-06}\index{Requirement!REQ-D-06} All concrete repositories and clients shall be created in a single \texttt{ScpAppDependencies} type in ScrapApp at launch and passed down to view models. SwiftUI previews and tests shall use in-memory implementations (see REQ-D-16) instead of live services.\\
 \textit{Source:} \UserStoryRef{US-10}, \RequirementRef{REQ-T-06}.
 
 \paragraph{REQ-D-07: Offline-first repositories.}
@@ -58,22 +58,22 @@ View & ScrapApp & SwiftUI layout only. Renders view-model state and forwards use
 \textit{Source:} \UserStoryRef{US-11}, \RequirementRef{REQ-T-03}.
 
 \paragraph{REQ-D-08: Guest versus account access in one place.}
-\ArtifactLabel{Requirement}{REQ-D-08}\index{Requirement!REQ-D-08} The difference between guest users and signed-in users (for example, guests cannot save recipes, comment, or keep a grocery list past the current day, and are prompted to create an account instead) shall be decided only by an \texttt{AccessPolicy} service in ScrapCore that takes the current \texttt{SessionState}. Views and view models shall ask \texttt{AccessPolicy} rather than checking login status themselves.\\
+\ArtifactLabel{Requirement}{REQ-D-08}\index{Requirement!REQ-D-08} The difference between guest users and signed-in users (for example, guests cannot save recipes, comment, or keep a grocery list past the current day, and are prompted to create an account instead) shall be decided only by an \texttt{ScpAccessPolicy} service in ScrapCore that takes the current \texttt{ScpSessionState}. Views and view models shall ask \texttt{ScpAccessPolicy} rather than checking login status themselves.\\
 \textit{Source:} Team UI review (guest/account behavior on every screen), \RequirementRef{REQ-F-01}.
 
 %======================================================================
 \section{Namespaces}
 \index{namespaces}
 
-Swift has no \texttt{namespace} keyword. Each \emph{module} is a namespace (a type can always be written in full as \texttt{ScrapCore.Recipe}), and within a module the team uses folders and, for grouped constants, caseless enums. The requirements below define Scrap's namespaces and how code is placed in them.
+Swift has no \texttt{namespace} keyword. Each \emph{module} is a namespace (a type can always be written in full as \texttt{ScrapCore.ScpRecipe}), and within a module the team uses folders, a shared type-name prefix, and, for grouped constants, caseless enums. The requirements below define Scrap's namespaces and how code is placed in them.
 
 \paragraph{REQ-D-09: Two top-level namespaces.}
 \ArtifactLabel{Requirement}{REQ-D-09}\index{Requirement!REQ-D-09} Scrap's code shall be organized into exactly two first-party modules, \texttt{ScrapCore} (Swift package) and \texttt{ScrapApp} (Xcode app target), plus their test targets \texttt{ScrapCoreTests} and \texttt{ScrapAppUITests}. A new module shall be added only by updating this chapter first.\\
 \textit{Source:} Shared-Mac constraint (Development Plan), \RequirementRef{REQ-T-06}.
 
-\paragraph{REQ-D-10: No type shares a module's name.}
-\ArtifactLabel{Requirement}{REQ-D-10}\index{Requirement!REQ-D-10} No type shall be named \texttt{ScrapCore} or \texttt{ScrapApp}, because a type with the same name as its module breaks fully qualified names in Swift. The SwiftUI entry point shall therefore be \texttt{@main struct ScrapMain: App}. Types shall also not carry a redundant \texttt{Scrap} prefix (\texttt{Recipe}, not \texttt{ScrapRecipe}); the module already provides that context. The only exception is the shared error type \texttt{ScrapError}.\\
-\textit{Source:} Derived by the team (Swift module behavior).
+\paragraph{REQ-D-10: Every first-party type is prefixed \texttt{Scp}.}
+\ArtifactLabel{Requirement}{REQ-D-10}\index{Requirement!REQ-D-10} Every first-party type (\texttt{struct}, \texttt{class}, \texttt{enum}, or \texttt{protocol}) declared in ScrapCore or ScrapApp shall be named with the prefix \texttt{Scp} (for example \texttt{ScpRecipe}, \texttt{ScpGroceryList}, \texttt{ScpAuthService}) so that Scrap's own types never get mixed up with a same-named type from the Swift standard library or from a third-party SDK (Supabase, Spoonacular) --- Swift has no \texttt{namespace} keyword to do this automatically, so the team enforces it by naming convention instead. Module names themselves (\texttt{ScrapCore}, \texttt{ScrapApp}) and folder names are not types and are not prefixed. The SwiftUI entry point remains the one named exception: \texttt{@main struct ScrapMain: App}. The shared error type is named \texttt{ScpError}, following the same prefix as every other type rather than standing as a separate exception.\\
+\textit{Source:} Derived by the team (Swift has no namespace keyword, and the growing number of third-party SDKs in use raised a real collision risk).
 
 \paragraph{REQ-D-11: Folder structure is the namespace structure.}
 \ArtifactLabel{Requirement}{REQ-D-11}\index{Requirement!REQ-D-11} Source files shall be placed in the folder structure below. ScrapCore is organized by \emph{domain area}; ScrapApp is organized by \emph{feature (screen)}, with one folder per screen from the team's UI designs. A file shall not be placed in a folder whose name does not describe it, and folders named \texttt{Utils}, \texttt{Helpers}, \texttt{Misc}, or \texttt{Managers} shall not be created.\\
@@ -84,41 +84,41 @@ Swift has no \texttt{namespace} keyword. Each \emph{module} is a namespace (a ty
 ScrapCore/                         (Swift package; builds on any machine)
   Package.swift
   Sources/ScrapCore/
-    Models/         Recipe.swift, RecipeIngredient.swift, Ingredient.swift,
-                    PantryItem.swift, Kitchen.swift, GroceryList.swift,
-                    Quantity.swift, Equipment.swift, DietaryRestriction.swift,
-                    MealType.swift, Cuisine.swift, RecipeSubmission.swift, ...
-    Matching/       RecipeMatcher.swift, RecipeFilter.swift,
-                    RecipeFilterOptions.swift, SubstitutionFinder.swift
-    GroceryList/    GroceryListBuilder.swift, CostEstimator.swift
-    Scaling/        ServingScaler.swift
-    Access/         AccessPolicy.swift, SessionState.swift
-    Repositories/   RecipeRepository.swift, KitchenRepository.swift,
-                    GroceryListRepository.swift, CommunityRepository.swift,
-                    AuthService.swift              (protocols only)
-    Networking/     SpoonacularRecipeClient.swift, SpoonacularEndpoint.swift,
-                    SpoonacularRecipeDTO.swift
-    Common/         ViewState.swift, ScrapError.swift
+    Models/         ScpRecipe.swift, ScpRecipeIngredient.swift, ScpIngredient.swift,
+                    ScpPantryItem.swift, ScpKitchen.swift, ScpGroceryList.swift,
+                    ScpQuantity.swift, ScpEquipment.swift, ScpDietaryRestriction.swift,
+                    ScpMealType.swift, ScpCuisine.swift, ScpRecipeSubmission.swift, ...
+    Matching/       ScpRecipeMatcher.swift, ScpRecipeFilter.swift,
+                    ScpRecipeFilterOptions.swift, ScpSubstitutionFinder.swift
+    GroceryList/    ScpGroceryListBuilder.swift, ScpCostEstimator.swift
+    Scaling/        ScpServingScaler.swift
+    Access/         ScpAccessPolicy.swift, ScpSessionState.swift
+    Repositories/   ScpRecipeRepository.swift, ScpKitchenRepository.swift,
+                    ScpGroceryListRepository.swift, ScpCommunityRepository.swift,
+                    ScpAuthService.swift              (protocols only)
+    Networking/     ScpSpoonacularRecipeClient.swift, ScpSpoonacularEndpoint.swift,
+                    ScpSpoonacularRecipeDTO.swift
+    Common/         ScpViewState.swift, ScpError.swift
   Tests/ScrapCoreTests/
-    RecipeMatcherTests.swift, GroceryListBuilderTests.swift, ...
+    ScpRecipeMatcherTests.swift, ScpGroceryListBuilderTests.swift, ...
 
 ScrapApp/                          (Xcode app target; built on the borrowed Mac)
-  App/              ScrapMain.swift, AppDependencies.swift
+  App/              ScrapMain.swift, ScpAppDependencies.swift
   Features/
-    Auth/           SignInView, SignUpView, CreateAccountPromptView (+ VMs)
-    Home/           HomeView, HomeViewModel   (search bar + top recipes)
-    RecipeDetail/   RecipeDetailView, RecipeDetailViewModel,
-                    SubstitutionSheet
-    Filters/        RecipeFiltersSheet, RecipeFiltersViewModel
-    GroceryList/    GroceryListView, GroceryListViewModel
-    Kitchen/        KitchenView, KitchenViewModel, PantrySection,
-                    FridgeSection, EquipmentPicker, RestrictionToggles
-    ReceiptUpload/  ReceiptUploadView, ReceiptUploadViewModel
-    Community/      FeedView, FeedViewModel, FriendsView, FriendsViewModel
-    Profile/        ProfileView, ProfileViewModel, NotificationSettingsView
-  Data/             SupabaseKitchenRepository, CachedRecipeRepository,
-                    SwiftDataRecipeCache, LocalNotificationScheduler, ...
-  DesignSystem/     ScrapColor, ScrapFont, NotebookPaperStyle
+    Auth/           ScpSignInView, ScpSignUpView, ScpCreateAccountPromptView (+ VMs)
+    Home/           ScpHomeView, ScpHomeViewModel   (search bar + top recipes)
+    RecipeDetail/   ScpRecipeDetailView, ScpRecipeDetailViewModel,
+                    ScpSubstitutionSheet
+    Filters/        ScpRecipeFiltersSheet, ScpRecipeFiltersViewModel
+    GroceryList/    ScpGroceryListView, ScpGroceryListViewModel
+    Kitchen/        ScpKitchenView, ScpKitchenViewModel, ScpPantrySection,
+                    ScpFridgeSection, ScpEquipmentPicker, ScpRestrictionToggles
+    ReceiptUpload/  ScpReceiptUploadView, ScpReceiptUploadViewModel
+    Community/      ScpFeedView, ScpFeedViewModel, ScpFriendsView, ScpFriendsViewModel
+    Profile/        ScpProfileView, ScpProfileViewModel, ScpNotificationSettingsView
+  Data/             ScpSupabaseKitchenRepository, ScpCachedRecipeRepository,
+                    ScpSwiftDataRecipeCache, ScpLocalNotificationScheduler, ...
+  DesignSystem/     ScpColor, ScpFont, ScpNotebookPaperStyle
   Resources/        Assets.xcassets, Localizable.xcstrings
 ScrapAppUITests/
 \end{verbatim}
@@ -129,7 +129,7 @@ ScrapAppUITests/
 \textit{Source:} Derived by the team; \RequirementRef{REQ-T-04}.
 {\footnotesize
 \begin{verbatim}
-enum SpoonacularEndpoint {
+enum ScpSpoonacularEndpoint {
     static let searchByIngredients = "/recipes/findByIngredients"
     static let recipeInformation = "/recipes/{id}/information"
 }
@@ -137,7 +137,7 @@ enum SpoonacularEndpoint {
 }
 
 \paragraph{REQ-D-13: Nested types for type-specific helpers.}
-\ArtifactLabel{Requirement}{REQ-D-13}\index{Requirement!REQ-D-13} A type used by only one other type shall be nested inside it (for example \texttt{RecipeFilterOptions.}\allowbreak\texttt{SortOrder}, \texttt{GroceryListItem.}\allowbreak\texttt{Source}) rather than declared at the top level of the module.\\
+\ArtifactLabel{Requirement}{REQ-D-13}\index{Requirement!REQ-D-13} A type used by only one other type shall be nested inside it (for example \texttt{ScpRecipeFilterOptions.}\allowbreak\texttt{SortOrder}, \texttt{ScpGroceryListItem.}\allowbreak\texttt{Source}) rather than declared at the top level of the module.\\
 \textit{Source:} Derived by the team.
 
 \paragraph{REQ-D-14: Access control defines the public API.}
@@ -151,30 +151,30 @@ enum SpoonacularEndpoint {
 Scrap follows Apple's Swift API Design Guidelines. The requirements below add the project-specific rules.
 
 \paragraph{REQ-D-15: Base naming rules.}
-\ArtifactLabel{Requirement}{REQ-D-15}\index{Requirement!REQ-D-15} Types and protocols shall use \texttt{UpperCamelCase}; properties, functions, enum cases, and local variables shall use \texttt{lowerCamelCase}. Acronyms shall be cased uniformly (\texttt{recipeID}, \texttt{imageURL}, \texttt{SpoonacularDTO}; never \texttt{recipeId}). Booleans shall read as assertions (\texttt{isChecked}, \texttt{hasAccount}, \texttt{canSaveRecipes}). Names shall not use abbreviations other than \texttt{ID}, \texttt{URL}, and \texttt{DTO}.\\
+\ArtifactLabel{Requirement}{REQ-D-15}\index{Requirement!REQ-D-15} Types and protocols shall use \texttt{UpperCamelCase} with the \texttt{Scp} prefix from REQ-D-10; properties, functions, enum cases, and local variables shall use \texttt{lowerCamelCase} and are not prefixed. Acronyms shall be cased uniformly (\texttt{recipeID}, \texttt{imageURL}, \texttt{ScpSpoonacularDTO}; never \texttt{recipeId}). Booleans shall read as assertions (\texttt{isChecked}, \texttt{hasAccount}, \texttt{canSaveRecipes}). Names shall not use abbreviations other than \texttt{ID}, \texttt{URL}, and \texttt{DTO}.\\
 \textit{Source:} Derived by the team (Swift API Design Guidelines).
 
 \paragraph{REQ-D-16: Role suffixes and prefixes.}
-\ArtifactLabel{Requirement}{REQ-D-16}\index{Requirement!REQ-D-16} A type's name shall state its role using the suffixes and prefixes in the table below, and each source file shall contain one primary type and be named after it (\texttt{RecipeMatcher.swift}). Extensions shall be placed in files named \texttt{Type+Purpose.swift} (for example \texttt{Recipe+Sample.swift}).\\
+\ArtifactLabel{Requirement}{REQ-D-16}\index{Requirement!REQ-D-16} A type's name shall state its role using the \texttt{Scp} prefix plus the suffixes in the table below, and each source file shall contain one primary type and be named after it (\texttt{ScpRecipeMatcher.swift}). Extensions shall be placed in files named \texttt{Type+Purpose.swift} (for example \texttt{ScpRecipe+Sample.swift}).\\
 \textit{Source:} \UserStoryRef{US-09}, \UserStoryRef{US-10}.
 
 {\small\begin{tabularx}{\textwidth}{@{}L{3.3cm}L{4.6cm}Y@{}}
 \toprule
 \textbf{Kind of type} & \textbf{Pattern} & \textbf{Examples} \\
 \midrule
-Model & Plain noun, singular & \texttt{Recipe}, \texttt{PantryItem}, \texttt{GroceryList} \\
-SwiftUI screen & \texttt{<Screen>View} & \texttt{HomeView}, \texttt{KitchenView} \\
-Sheet or reusable sub-view & \texttt{<Thing>Sheet}, \texttt{<Thing>Row}, \texttt{<Thing>Card}, \texttt{<Thing>Section} & \texttt{SubstitutionSheet}, \texttt{RecipeCard}, \texttt{PantrySection} \\
-View model & \texttt{<Screen>ViewModel} (matches its view) & \texttt{HomeViewModel}, \texttt{GroceryListViewModel} \\
-Domain service & Agent noun ending in \emph{-er}, or a clear noun & \texttt{RecipeMatcher}, \texttt{ServingScaler}, \texttt{GroceryListBuilder}, \texttt{AccessPolicy} \\
-Repository protocol & \texttt{<Entity>Repository} & \texttt{RecipeRepository}, \texttt{KitchenRepository} \\
-Repository implementation & \texttt{<Technology>}\allowbreak\texttt{<Entity>Repository} & \texttt{SupabaseKitchenRepository}, \texttt{CachedRecipeRepository} \\
-Other service protocol & Noun for the capability & \texttt{AuthService}, \texttt{NotificationScheduler}, \texttt{ReceiptParser} \\
-External API client & \texttt{<Service>Client} & \texttt{SpoonacularRecipeClient} \\
-API response type & \texttt{<Service>}\allowbreak\texttt{<Thing>DTO} & \texttt{SpoonacularRecipeDTO} \\
-Error & \texttt{<Area>Error} (enum) & \texttt{ScrapError}, \texttt{NetworkError} \\
-Test doubles & \texttt{InMemory<Protocol>}, \texttt{Mock<Protocol>}, \texttt{Stub<Protocol>} & \texttt{InMemoryKitchenRepository}, \texttt{StubRecipeRepository} \\
-Unit test class & \texttt{<TypeUnderTest>}\allowbreak\texttt{Tests} & \texttt{RecipeMatcherTests} \\
+Model & \texttt{Scp} + plain noun, singular & \texttt{ScpRecipe}, \texttt{ScpPantryItem}, \texttt{ScpGroceryList} \\
+SwiftUI screen & \texttt{Scp<Screen>View} & \texttt{ScpHomeView}, \texttt{ScpKitchenView} \\
+Sheet or reusable sub-view & \texttt{Scp<Thing>Sheet}, \texttt{Scp<Thing>Row}, \texttt{Scp<Thing>Card}, \texttt{Scp<Thing>Section} & \texttt{ScpSubstitutionSheet}, \texttt{ScpRecipeCard}, \texttt{ScpPantrySection} \\
+View model & \texttt{Scp<Screen>ViewModel} (matches its view) & \texttt{ScpHomeViewModel}, \texttt{ScpGroceryListViewModel} \\
+Domain service & \texttt{Scp} + agent noun ending in \emph{-er}, or a clear noun & \texttt{ScpRecipeMatcher}, \texttt{ScpServingScaler}, \texttt{ScpGroceryListBuilder}, \texttt{ScpAccessPolicy} \\
+Repository protocol & \texttt{Scp<Entity>Repository} & \texttt{ScpRecipeRepository}, \texttt{ScpKitchenRepository} \\
+Repository implementation & \texttt{<Technology>}\allowbreak\texttt{Scp<Entity>Repository} & \texttt{ScpSupabaseKitchenRepository}, \texttt{ScpCachedRecipeRepository} \\
+Other service protocol & \texttt{Scp} + noun for the capability & \texttt{ScpAuthService}, \texttt{ScpNotificationScheduler}, \texttt{ScpReceiptParser} \\
+External API client & \texttt{Scp<Service>Client} & \texttt{ScpSpoonacularRecipeClient} \\
+API response type & \texttt{Scp<Service>}\allowbreak\texttt{<Thing>DTO} & \texttt{ScpSpoonacularRecipeDTO} \\
+Error & \texttt{Scp<Area>Error} (enum) & \texttt{ScpError}, \texttt{ScpNetworkError} \\
+Test doubles & \texttt{InMemory<Protocol>}, \texttt{Mock<Protocol>}, \texttt{Stub<Protocol>} (\texttt{<Protocol>} already carries \texttt{Scp}) & \texttt{InMemoryScpKitchenRepository}, \texttt{StubScpRecipeRepository} \\
+Unit test class & \texttt{<TypeUnderTest>}\allowbreak\texttt{Tests} (\texttt{<TypeUnderTest>} already carries \texttt{Scp}) & \texttt{ScpRecipeMatcherTests} \\
 \bottomrule
 \end{tabularx}}
 
@@ -182,26 +182,26 @@ Unit test class & \texttt{<TypeUnderTest>}\allowbreak\texttt{Tests} & \texttt{Re
 \ArtifactLabel{Requirement}{REQ-D-17}\index{Requirement!REQ-D-17} Code, database tables, and UI copy shall use the terms in the table below with exactly these meanings. A new domain term shall be added to this table (and to the Glossary) before it is used in code.\\
 \textit{Source:} Team UI review; \RequirementRef{REQ-T-09}.
 
-{\small\begin{tabularx}{\textwidth}{@{}L{3.4cm}Y@{}}
+{\small\begin{tabularx}{\textwidth}{@{}L{3.9cm}Y@{}}
 \toprule
 \textbf{Term (type)} & \textbf{Meaning} \\
 \midrule
-\texttt{Kitchen} & Everything a user has: their pantry and fridge items, equipment, and dietary restrictions. Replaces ``My Pantry'' as the umbrella term (the UI's ``My Kitchen''). \\
-\texttt{PantryItem} & One ingredient the user has on hand. Its \texttt{location} is \texttt{.pantry} (non-perishables, frozen items, spices; no expiration date needed) or \texttt{.fridge} (perishables, usually added from a receipt, with an estimated expiration date). \\
-\texttt{Ingredient} & A canonical ingredient identity (Spoonacular ID and name). Pantry items and recipe ingredients both point to one, which is how matching works. \\
-\texttt{RecipeIngredient} & An ingredient as it appears in a recipe, with a \texttt{Quantity}. \\
-\texttt{Equipment} & A kitchen appliance or tool. Equipment a recipe needs but the user lacks counts as a \emph{missing item}, just like a missing ingredient. \\
-\texttt{RankedRecipe} & A recipe paired with its \texttt{matchPercent}, missing ingredients, missing equipment, and estimated cost of the missing items. Produced only by \texttt{RecipeMatcher}. \\
+\texttt{ScpKitchen} & Everything a user has: their pantry and fridge items, equipment, and dietary restrictions. Replaces ``My Pantry'' as the umbrella term (the UI's ``My Kitchen''). \\
+\texttt{ScpPantryItem} & One ingredient the user has on hand. Its \texttt{location} is \texttt{.pantry} (non-perishables, frozen items, spices; no expiration date needed) or \texttt{.fridge} (perishables, usually added from a receipt, with an estimated expiration date). \\
+\texttt{ScpIngredient} & A canonical ingredient identity (Spoonacular ID and name). Pantry items and recipe ingredients both point to one, which is how matching works. \\
+\texttt{ScpRecipeIngredient} & An ingredient as it appears in a recipe, with a \texttt{ScpQuantity}. \\
+\texttt{ScpEquipment} & A kitchen appliance or tool. Equipment a recipe needs but the user lacks counts as a \emph{missing item}, just like a missing ingredient. \\
+\texttt{ScpRankedRecipe} & A recipe paired with its \texttt{matchPercent}, missing ingredients, missing equipment, and estimated cost of the missing items. Produced only by \texttt{ScpRecipeMatcher}. \\
 \texttt{matchPercent} & Share of a recipe's ingredients the user already has, as a \texttt{Double} from 0.0 to 1.0 (formatted as a percentage only in the view). \\
-\texttt{Substitution} & A replacement for a missing ingredient, flagged \texttt{isInKitchen} when the user already has it. \\
-\texttt{GroceryList} & A list of items to buy. A guest's list has \texttt{ownerID == nil} and is not saved past the current day. \\
-\texttt{RecipeSubmission} & A user-contributed recipe awaiting admin approval (\texttt{pending}, \texttt{approved}, \texttt{rejected}). \\
-\texttt{SessionState} & \texttt{.guest} or \texttt{.signedIn(User)}; the only input to \texttt{AccessPolicy}. \\
+\texttt{ScpSubstitution} & A replacement for a missing ingredient, flagged \texttt{isInKitchen} when the user already has it. \\
+\texttt{ScpGroceryList} & A list of items to buy. A guest's list has \texttt{ownerID == nil} and is not saved past the current day. \\
+\texttt{ScpRecipeSubmission} & A user-contributed recipe awaiting admin approval (\texttt{pending}, \texttt{approved}, \texttt{rejected}). \\
+\texttt{ScpSessionState} & \texttt{.guest} or \texttt{.signedIn(User)}; the only input to \texttt{ScpAccessPolicy}. \\
 \bottomrule
 \end{tabularx}}
 
 \paragraph{REQ-D-18: Database naming and mapping.}
-\ArtifactLabel{Requirement}{REQ-D-18}\index{Requirement!REQ-D-18} Supabase tables shall be plural \texttt{snake\_case} (\texttt{pantry\_items}, \texttt{recipe\_ingredients}, \texttt{grocery\_list\_items}); columns shall be \texttt{snake\_case}; foreign keys shall be named \texttt{<singular\_table>\_id} (\texttt{recipe\_id}). Swift code shall use the camelCase equivalent, converted by the decoder's snake-case key strategy or explicit \texttt{CodingKeys}. Database rows and API responses shall be converted into ScrapCore model types at the repository or client boundary, so DTO types never reach a view model.\\
+\ArtifactLabel{Requirement}{REQ-D-18}\index{Requirement!REQ-D-18} Supabase tables shall be plural \texttt{snake\_case} (\texttt{pantry\_items}, \texttt{recipe\_ingredients}, \texttt{grocery\_list\_items}); columns shall be \texttt{snake\_case}; foreign keys shall be named \texttt{<singular\_table>\_id} (\texttt{recipe\_id}). Swift code shall use the camelCase equivalent, converted by the decoder's snake-case key strategy or explicit \texttt{CodingKeys}. Database rows and API responses shall be converted into ScrapCore model types (all \texttt{Scp}-prefixed, per REQ-D-10) at the repository or client boundary, so DTO types never reach a view model.\\
 \textit{Source:} \RequirementRef{REQ-T-09}, \RequirementRef{REQ-T-10}.
 
 %======================================================================
@@ -220,11 +220,11 @@ Unit test class & \texttt{<TypeUnderTest>}\allowbreak\texttt{Tests} & \texttt{Re
 \textit{Source:} Derived by the team; \RequirementRef{REQ-T-04}.
 
 \paragraph{REQ-D-22: Errors are typed and never crash the app.}
-\ArtifactLabel{Requirement}{REQ-D-22}\index{Requirement!REQ-D-22} Production code shall not use \texttt{try!}, force unwrapping (\texttt{!}), \texttt{fatalError}, or force casts (\texttt{as!}). Errors shall be mapped to a case of \texttt{ScrapError} (for example \texttt{.network}, \texttt{.rateLimited}, \texttt{.notFound}, \texttt{.unauthorized}, \texttt{.invalidData}) at the repository or client boundary, and view models shall turn them into \texttt{ViewState.failed}. A Spoonacular response with a missing field shall be decoded with an optional or default value rather than failing the whole response.\\
+\ArtifactLabel{Requirement}{REQ-D-22}\index{Requirement!REQ-D-22} Production code shall not use \texttt{try!}, force unwrapping (\texttt{!}), \texttt{fatalError}, or force casts (\texttt{as!}). Errors shall be mapped to a case of \texttt{ScpError} (for example \texttt{.network}, \texttt{.rateLimited}, \texttt{.notFound}, \texttt{.unauthorized}, \texttt{.invalidData}) at the repository or client boundary, and view models shall turn them into \texttt{ScpViewState.failed}. A Spoonacular response with a missing field shall be decoded with an optional or default value rather than failing the whole response.\\
 \textit{Source:} \RequirementRef{REQ-T-11}.
 
 \paragraph{REQ-D-23: No hard-coded user-facing text or styling.}
-\ArtifactLabel{Requirement}{REQ-D-23}\index{Requirement!REQ-D-23} User-facing strings shall live in the string catalog (\texttt{Localizable.xcstrings}), and colors and fonts shall come from \texttt{DesignSystem} (for example \texttt{ScrapColor.missingIngredient} for the red missing-ingredient highlight, \texttt{NotebookPaperStyle} for the grocery list). Fonts shall support Dynamic Type.\\
+\ArtifactLabel{Requirement}{REQ-D-23}\index{Requirement!REQ-D-23} User-facing strings shall live in the string catalog (\texttt{Localizable.xcstrings}), and colors and fonts shall come from \texttt{DesignSystem} (for example \texttt{ScpColor.missingIngredient} for the red missing-ingredient highlight, \texttt{ScpNotebookPaperStyle} for the grocery list). Fonts shall support Dynamic Type.\\
 \textit{Source:} \RequirementRef{REQ-T-05}; team UI review.
 
 %======================================================================
@@ -242,7 +242,7 @@ Unit test class & \texttt{<TypeUnderTest>}\allowbreak\texttt{Tests} & \texttt{Re
 \section{UML Diagrams of the App's Structure}
 \index{UML}
 
-The diagrams below describe the planned structure and are the reference for REQ-D-01 through REQ-D-18. Their Graphviz and \LaTeX{} sources are kept in the repository under \texttt{docs/uml/}.
+The diagrams below describe the planned structure and are the reference for REQ-D-01 through REQ-D-18. Their Graphviz and \LaTeX{} sources are kept in the repository under \texttt{docs/uml/}, and every type labeled in them carries the \texttt{Scp} prefix from REQ-D-10, consistent with the rest of this chapter.
 
 \paragraph{REQ-D-26: UML diagrams stay current.}
 \ArtifactLabel{Requirement}{REQ-D-26}\index{Requirement!REQ-D-26} The package diagram, domain class diagram, MVVM feature-slice diagram, and search sequence diagram shall be kept as source files in \texttt{docs/uml/}. A pull request that adds a module, a top-level folder, a model type, or a repository protocol shall update the affected diagram in the same pull request.\\
@@ -251,28 +251,89 @@ The diagrams below describe the planned structure and are the reference for REQ-
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/uml/package-structure.pdf}
-  \caption{UML package diagram. ScrapApp depends on ScrapCore, never the reverse; only ScrapApp's Data adapters and ScrapCore's Networking folder touch external services.}
+  \caption{UML package diagram. ScrapApp depends on ScrapCore, never the reverse; only ScrapApp's Data adapters and ScrapCore's Networking folder touch external services. Dashed arrows mean ``depends on''; a hollow arrowhead means ``implements.'' Redrawn under \ArtifactRef{AIDirective}{AID-01}.}
   \label{fig:uml-package}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/uml/domain-model.pdf}
-  \caption{UML class diagram of the ScrapCore domain model. Green classes are computed results produced by domain services rather than stored data.}
+  \caption{UML class diagram of the ScrapCore domain model. Green classes are computed results produced by domain services rather than stored data. Redrawn under \ArtifactRef{AIDirective}{AID-01}.}
   \label{fig:uml-domain}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/uml/mvvm-feature-slice.pdf}
-  \caption{UML class diagram of one MVVM feature slice (the Home search screen). The view model depends only on ScrapCore protocols and services; concrete repositories are injected by \texttt{AppDependencies}.}
+  \caption{UML class diagram of one MVVM feature slice (the Home search screen). The view model depends only on ScrapCore protocols and services; concrete repositories are injected by \texttt{ScpAppDependencies}. Redrawn under \ArtifactRef{AIDirective}{AID-01}.}
   \label{fig:uml-mvvm}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/uml/search-sequence.pdf}
-  \caption{UML sequence diagram for an ingredient search (\UseCaseRef{UC-03}). The returned \texttt{ViewState} is \texttt{.loaded}, \texttt{.empty}, or \texttt{.failed}, so the view never shows a blank screen (REQ-D-05).}
+  \caption{UML sequence diagram for an ingredient search (\UseCaseRef{UC-03}). The returned \texttt{ScpViewState} is \texttt{.loaded}, \texttt{.empty}, or \texttt{.failed}, so the view never shows a blank screen (REQ-D-05).}
   \label{fig:uml-search}
 \end{figure}
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{figures/uml/class-responsibilities.pdf}
+  \caption{UML class diagram showing each class's responsibility and namespace, in the alpha. Solid open arrows are associations labeled with a role name and multiplicity; dashed open arrows are \guillemotleft use\guillemotright{} and \guillemotleft create\guillemotright{} dependencies; the dashed arrow with a hollow triangle is the realization of the \texttt{ScpRecipeRepository} protocol. Drawn under \ArtifactRef{AIDirective}{AID-01}.}
+  \label{fig:uml-class-responsibilities}
+\end{figure}
+\end{landscape}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/uml/deployment-diagram.pdf}
+  \caption{UML deployment diagram. Boxes are nodes, the small boxes inside them are artifacts, and each line between nodes is a communication path labeled with its protocol. Dashed boxes and lines are planned, not built. Drawn under \ArtifactRef{AIDirective}{AID-01}.}
+  \label{fig:uml-deployment}
+\end{figure}
+
+\section{Architectural Views (4+1)}\label{Section:FourPlusOne}
+\index{4+1 views}\index{architecture!views}
+
+\noindent Kruchten's 4+1 model \cite{Kruchten1995} describes a system through four views, each aimed at a different reader, tied together by a fifth view of scenarios. We use it to show where each diagram in this chapter belongs and to check that no view is missing. Table~\ref{Table:FourPlusOne} lists the views, and Table~\ref{Table:ViewTrace} follows two use cases through all of them.
+
+\begin{table}[htbp]
+\centering
+\caption{The 4+1 views of Scrap and the report material that covers each.}
+\label{Table:FourPlusOne}
+\begin{tabularx}{\linewidth}{L{2.3cm}L{3.2cm}YL{3.0cm}}
+\toprule
+\textbf{View} & \textbf{Reader and question} & \textbf{What it shows for Scrap} & \textbf{Where}\\
+\midrule
+Logical & Developers: what are the parts and what is each responsible for? & The domain model and the classes of ScrapCore and ScrapApp, each with one responsibility and specific associations. & Figures~\ref{fig:uml-domain}, \ref{fig:uml-class-responsibilities}\\
+\addlinespace
+Process & Developers and testers: what runs when, and what happens in what order? & A search runs asynchronously: the view model calls the repository with \texttt{async/await}, the screen shows a loading state, and the result returns on the main actor. Receipt reading follows the same pattern, with on-device text recognition running off the main thread. & Figure~\ref{fig:uml-search}; Figures~\ref{fig:activity-recipe-search}, \ref{fig:activity-photo-pantry}\\
+\addlinespace
+Development & Team members: how is the code organized and built? & Two modules: ScrapCore (Foundation only, built and tested on any laptop) and ScrapApp (SwiftUI, built on the shared Mac). View models sit between views and repositories. GitHub Actions builds this report and runs the ScrapCore tests. We are evaluating a Model--View--Controller split of the app as a result of presentation feedback. & Figures~\ref{fig:uml-package}, \ref{fig:uml-mvvm}\\
+\addlinespace
+Physical & Operations: what runs on which machine? & Team laptops and the shared Mac, GitHub, the iPhone or Simulator running the app, the Spoonacular web service, and a planned Supabase database. & Figure~\ref{fig:uml-deployment}\\
+\addlinespace
+Scenarios (+1) & Everyone: do the views work together for real use? & The use case diagram and use case tables, which drive and check the other four views. & \hyperref[Chapter:UseCases]{Use Cases}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Two scenarios traced through every view.}
+\label{Table:ViewTrace}
+\begin{tabularx}{\linewidth}{L{2.2cm}YY}
+\toprule
+\textbf{View} & \textbf{\UseCaseRef{UC-03}: Search by ingredients} & \textbf{\UseCaseRef{UC-11}: Scan a receipt}\\
+\midrule
+Scenario & The user adds ingredient chips and sees ranked recipes. & The user photographs a receipt and adds the items to the fridge.\\
+Logical & The home view model uses the matcher, which creates ranked recipes from the repository's recipes. & The receipt parser turns recognized text lines into receipt items; the kitchen stores them.\\
+Process & The search runs asynchronously; the view shows a loading state, then results. & Text recognition runs asynchronously on the device; the review screen appears when it finishes.\\
+Development & The matcher and repository protocol are in ScrapCore; the view and view model are in ScrapApp. & The parser and recognizer protocol are in ScrapCore; the Vision recognizer and camera view are in ScrapApp.\\
+Physical & The app on the iPhone calls the Spoonacular web service over HTTPS. & Everything runs on the iPhone; no receipt image leaves the device.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent \textbf{Known gap.} The class diagram in Figure~\ref{fig:uml-class-responsibilities} does not yet show the receipt classes (the parser, receipt item, and recognizer protocol) added in December 2026. We will add them when the Model--View--Controller evaluation settles the final class layout, so that the diagram is redrawn once.
 \endgroup

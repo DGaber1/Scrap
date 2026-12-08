@@ -23,13 +23,15 @@
 \usepackage{listings}
 \usepackage{pdflscape}
 \usepackage{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric}
 \usepackage{makeidx}
 \usepackage[colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
 \usepackage[acronym,toc]{glossaries}
 
 \makeindex
 \makeglossaries
-\input{dsnGlossary.tex}
+\input{ScpGlossary.tex}
 
 \definecolor{dsnBlue}{RGB}{31,78,121}
 \definecolor{dsnGreen}{RGB}{46,125,50}
@@ -39,7 +41,12 @@
 
 % Replace the values below when starting a project.
 \newcommand{\ProjectName}{Scrap}
-\newcommand{\DocumentVersion}{1.31}
+% Version is Major.Minor.Changelist. Major.Minor is set by hand below; the
+% changelist is filled in by the GitHub autobuild (the number of commits on
+% main) and defaults to 0 for a local build.
+\newcommand{\DocumentMajorMinor}{1.39}
+\providecommand{\BuildChangelist}{0}
+\newcommand{\DocumentVersion}{\DocumentMajorMinor.\BuildChangelist}
 \newcommand{\DocumentStatus}{Milestone 1 Draft}
 \newcommand{\DocumentOwner}{Salome Orozco, Samah Keshiro, Deanna Gaber}
 \newcommand{\Organization}{Stevens Institute of Technology}
@@ -97,7 +104,7 @@
 
 \pagenumbering{roman}
 \singlespacing
-\include{prologue}
+\include{ScpPrologue}
 
 \setcounter{page}{1}
 \pagenumbering{arabic}
@@ -113,22 +120,22 @@
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
 
-\include{sdPartI}
-\include{dsnUserStories}
-\include{dsnRequirements}
-\include{dsnUseCases}
-\include{dsnTraceability}
-\include{dsnVerificationValidation}
-\include{dsnDeveloperRequirements}
-\include{dsnCodesStandards}
+\include{ScpPartI}
+\include{ScpUserStories}
+\include{ScpRequirements}
+\include{ScpUseCases}
+\include{ScpTraceability}
+\include{ScpVerificationValidation}
+\include{ScpDeveloperRequirements}
+\include{ScpCodesStandards}
 
 \appendix
-\include{sdAppendices}
-\include{dsnAIPromptLog}
+\include{ScpAppendices}
+\include{ScpAIPromptLog}
 
 \bibliographystyle{IEEEtran}
-\nocite{ISO15288,ISO12207,ISO29148}
-\bibliography{dsnReferences}
+\nocite{ISO15288,ISO12207,ISO29148,ClaudeAI}
+\bibliography{ScpReferences}
 
 \glsaddall
 \printglossaries

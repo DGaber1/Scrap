@@ -5,6 +5,21 @@
 \section{How to Use This Appendix}
 Use this log when AI assistance materially affects requirements, architecture, code, tests, or release evidence. Keep each entry to two sentences: what the AI did and why, and any correction the team still needs to make.
 
+\section{Authorship and AI Directives}
+\label{Section:AIDirectives}
+Claude, an AI assistant made by Anthropic, helped write this report and the Scrap code scaffold, so we credit it as a co-author \cite{ClaudeAI}. The three of us reviewed and take responsibility for everything in this report. Every standing instruction we give the AI is written down below as an \emph{AI directive} with its own ID, so that any diagram or text produced under it can be traced back to the instruction. We also ask the AI to quote the directive ID in every figure caption and log entry that the directive affects.
+
+\begin{tabularx}{\linewidth}{L{1.5cm}YL{5.2cm}}
+\toprule
+\textbf{ID} & \textbf{Directive to the AI} & \textbf{Applies to}\\
+\midrule
+\texttt{AID-01}\ArtifactLabel{AIDirective}{AID-01}\index{AIDirective!AID-01} & Draw every diagram with orthogonal links only: horizontal and vertical lines, with no diagonal or curved lines. & The use case diagram, both activity diagrams, and the package, domain, and MVVM diagrams (the sequence diagram's messages are already horizontal).\\
+\texttt{AID-02}\ArtifactLabel{AIDirective}{AID-02}\index{AIDirective!AID-02} & Give every AI directive a unique ID, and cite that ID in each figure caption and log entry it affects. & This log and every figure caption.\\
+\texttt{AID-03}\ArtifactLabel{AIDirective}{AID-03}\index{AIDirective!AID-03} & Show use cases in a use case diagram whose use cases link to their use case tables, and write each use case as a table. & \hyperref[Chapter:UseCases]{Use Cases}.\\
+\texttt{AID-04}\ArtifactLabel{AIDirective}{AID-04}\index{AIDirective!AID-04} & Name every report file and every first-party type with the \texttt{Scp} prefix. & All report files (for example \texttt{ScpPartI.tex}) and the Swift types in the Developer Requirements chapter.\\
+\bottomrule
+\end{tabularx}
+
 \section{Log Entries}
 
 \begin{itemize}[leftmargin=1.4em]
@@ -58,5 +73,15 @@ Use this log when AI assistance materially affects requirements, architecture, c
 \item \textbf{October 16, 2026} (Claude, Cowork). Added a Developer Requirements and Coding Standards chapter, drafted by the team in Overleaf, fixing the MVVM architecture split, namespace and folder structure, naming conventions, and UML diagrams for ScrapCore and ScrapApp, and added the Week 7 report covering that work and the team gaining working access to a department Mac. The team supplied the complete chapter text, diagrams, and week's events directly; the AI wired the chapter into the report and wrote the weekly report entry.
 
 \item \textbf{October 24, 2026} (Claude, Cowork). Added the Week 8 report, narrating the team's discovery that the downloaded Xcode 13.4.1 cannot be used (it predates Apple's Xcode 26+ App Store Connect requirement and does not support the \texttt{@Observable} pattern from the Developer Requirements chapter) and the team's ongoing comparison of cloud-hosted Mac options against buying a personal Mac. The team supplied the week's events directly; the AI drafted the wording, which the team should review for accuracy.
+
+
+\item \textbf{November 12, 2026} (Claude, Cowork). Following the professor's comments, added the AI directives above (AID-01 through AID-04), credited the AI as an author in the bibliography, redrew the existing diagrams with orthogonal links only (AID-01), added a use case diagram whose use cases link to new use case tables (AID-03), and renamed the remaining report files with the \texttt{Scp} prefix (AID-04). The team relayed the comments directly; the AI made the changes, which the team should review.
+
+\item \textbf{November 13, 2026} (Claude, Cowork). Added the Week 11 report to Appendix A, formatting the team's account of this week's automatic-build setup, response to assignment feedback, and GitHub cleanup, and next week's goal of a demo-ready prototype, into the report's four-part structure. The team supplied the events directly; the AI drafted the wording and the action items, which the team should review for accuracy.
+
+\item \textbf{November 19, 2026} (Claude, Cowork). Redrew the class diagram with specific UML associations, dependencies, and a realization, and redrew the deployment diagram with UML nodes and artifacts, at the team's request, and added both to the report (AID-01). Updated the use case diagram to show that UC-11 extends UC-12, and added the Week 12 report to Appendix A. The team supplied the changes and the week's events directly; the AI chose the diagram notation and drafted the wording, which the team should review.
+
+\item \textbf{December 3, 2026} (Claude, Cowork). Added the Week 13 report to Appendix A, formatting the team's account of this week's receipt scanning feature and preliminary database work, and next week's plan, into the report's four-part structure. The team supplied the events and plan directly; the AI drafted the wording and the Issues and Risks, which the team should review.
+\item \textbf{December 5, 2026} (Claude, Cowork). At the team's request, added a 4+1 architectural views section, three user personas drawn only from the Interview Summary, and a user interface section mapping screens to personas, and redrew the deployment diagram to show receipt recognition as built (AID-01). The team chose the three-persona approach and placing each as a section in its existing chapter; the AI drafted the text and chose the screens, which the team should review against the personas.
 
 \end{itemize}

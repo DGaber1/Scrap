@@ -14,6 +14,69 @@
 
 \paragraph{Interviewee 4.} \textit{College senior, apartment.} Cooks about 14 times/week; shops for specific meals; struggles with portioning and grocery cost; sometimes buys groceries already on hand; searches Google and checks ingredients by hand; likes video, dislikes buried ingredient lists; very often stuck with a random ingredient; about 10\% food waste from spoilage. Stories: \UserStoryRef{US-07}, \UserStoryRef{US-08}.
 
+\section{User Personas}\label{Section:Personas}
+\index{personas}
+
+\noindent The four interviews above show three distinct ways that college seniors cook. We turned them into three personas so that every screen and feature can be checked against a specific person instead of ``the user.'' Each persona is a composite built only from what the interviewees told us, so the names are fictional and nothing about a persona goes beyond the Interview Summary; where we filled a gap, the table says so. The developers, business stakeholders, and moderators behind \UserStoryRef{US-09} through \UserStoryRef{US-14} are stakeholders, not personas, and stay in the stories below. We will check the personas against real people when we recruit beta users in January 2027 (see \hyperref[Chapter:VerificationValidationTesting]{Verification, Validation, and Testing}).
+
+\begin{table}[htbp]
+\centering
+\caption{The three Scrap personas and what each one maps to. Screens are described in \hyperref[Section:UIPersonaFit]{User Interface and Persona Fit}.}
+\label{Table:PersonaSummary}
+\begin{tabularx}{\linewidth}{L{2.5cm}L{2.5cm}L{2.6cm}L{2.8cm}Y}
+\toprule
+\textbf{Persona} & \textbf{Based on} & \textbf{Stories} & \textbf{Use cases} & \textbf{Main screens}\\
+\midrule
+\ArtifactID{Persona}{P-01} Alex, the Social Cook & Interviewees 1 and 2 & \UserStoryRef{US-01}, \UserStoryRef{US-02}, \UserStoryRef{US-03}, \UserStoryRef{US-04} & \UseCaseRef{UC-01}, \UseCaseRef{UC-03}, \UseCaseRef{UC-04}, \UseCaseRef{UC-07}, \UseCaseRef{UC-09}, \UseCaseRef{UC-10} & Home, Recipe Detail, Community, Account\\
+\addlinespace
+\ArtifactID{Persona}{P-02} Sam, the Budget Cook & Interviewee 3 & \UserStoryRef{US-05}, \UserStoryRef{US-06} & \UseCaseRef{UC-03}, \UseCaseRef{UC-04}, \UseCaseRef{UC-05}, \UseCaseRef{UC-08}, \UseCaseRef{UC-12} & Home with Filters, Recipe Detail, Substitutions, My Kitchen\\
+\addlinespace
+\ArtifactID{Persona}{P-03} Riley, the Heavy Planner & Interviewee 4 & \UserStoryRef{US-07}, \UserStoryRef{US-08} & \UseCaseRef{UC-02}, \UseCaseRef{UC-03}, \UseCaseRef{UC-06}, \UseCaseRef{UC-07}, \UseCaseRef{UC-11} & My Kitchen, Scan Receipt, Grocery List, Recipe Detail\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{P-01: Alex, the Social Cook}
+
+\begin{tabularx}{\linewidth}{L{3.2cm}Y}
+\toprule
+\textbf{Who} & A college senior in a small apartment with roommates. Cooking is social: Alex cooks with friends, gets ideas from friends' cooking, and borrows appliances from them. \textit{(Interviewees 1 and 2.)}\\
+\textbf{How Alex cooks} & Cooks about one to two meals a day, and often batch cooks because space is limited. Finishes leftovers only about half the time, and wastes roughly 5 to 25\% of food. \textit{(Interviewees 1 and 2.)}\\
+\textbf{Finding recipes} & Instagram and TikTok on a phone, and wants written steps next to a video. \textit{(Interviewee 2.)}\\
+\textbf{Goals} & See which recipes Alex can already make; share what Alex is cooking; use up leftovers; see which equipment a recipe needs and who could lend it.\\
+\textbf{Frustrations} & The time between finding a recipe and having the ingredients; limited space and appliances; staying motivated to cook instead of eating out.\\
+\textbf{What Scrap must give Alex} & A fast ingredient-based search, an equipment check on every recipe, and a community feed. See \UserStoryRef{US-01} to \UserStoryRef{US-04}.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{P-02: Sam, the Budget Cook}
+
+\begin{tabularx}{\linewidth}{L{3.2cm}Y}
+\toprule
+\textbf{Who} & A college senior living at home who cooks to save money. \textit{(Interviewee 3.)}\\
+\textbf{How Sam cooks} & Cooks about twice a week and picks meals from the ingredients already on hand. Budget strongly shapes what Sam makes, and Sam has had ingredients expire. \textit{(Interviewee 3.)}\\
+\textbf{Finding recipes} & Browses recipes on a phone, but dislikes social-media recipes that hide the full recipe. \textit{(Interviewee 3.)}\\
+\textbf{Goals} & Recipes recommended from what is already at home; to filter by protein, prep time, and difficulty; swap suggestions when an ingredient is missing; to see the whole recipe on one screen.\\
+\textbf{Frustrations} & Wasting money on spoiled food; recipes that do not show the full ingredient list and steps up front.\\
+\textbf{What Scrap must give Sam} & Filters, substitutions with ratios, an estimated cost to buy what is missing, and expiration awareness. See \UserStoryRef{US-05} and \UserStoryRef{US-06}.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{P-03: Riley, the Heavy Planner}
+
+\begin{tabularx}{\linewidth}{L{3.2cm}Y}
+\toprule
+\textbf{Who} & A college senior in an apartment who cooks far more than the others. \textit{(Interviewee 4.)}\\
+\textbf{How Riley cooks} & Cooks about 14 times a week and shops for specific meals. Throws out about 10\% of food to spoilage, and is often stuck with a random ingredient. \textit{(Interviewee 4.)}\\
+\textbf{Finding recipes} & Searches Google and checks ingredients by hand. Likes video but dislikes ingredient lists that are buried. \textit{(Interviewee 4.)}\\
+\textbf{Goals} & Have the app match the pantry to recipes automatically; buy only what is missing; get portions right; add groceries to the pantry quickly after shopping.\\
+\textbf{Frustrations} & Portioning, grocery cost, sometimes buying what is already at home, and matching ingredients by hand.\\
+\textbf{What Scrap must give Riley} & A pantry that is fast to fill (including scanning a receipt), a grocery list limited to what is missing, and serving scaling. See \UserStoryRef{US-07} and \UserStoryRef{US-08}.\\
+\bottomrule
+\end{tabularx}
+
+\noindent \textit{Gaps we filled ourselves:} the interviews gave no ages beyond ``college senior,'' no income, and no device details, so the personas do not state them. The summary table's mapping of personas to use cases and screens is the team's own and is what the validation scenarios will test.
+
 \section{End-User Stories}
 
 \paragraph{US-01: Closing the gap between finding a recipe and cooking it}
