@@ -1,0 +1,31 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage[none]{hyphenat}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,fit,backgrounds}
+\definecolor{app}{HTML}{1F4E79}\definecolor{core}{HTML}{2E7D32}\definecolor{gry}{HTML}{5A5A5A}\definecolor{ext}{HTML}{7E2D2D}
+\begin{document}
+\begin{tikzpicture}[
+ act/.style={draw=#1,rounded corners=4pt,fill=#1!10,font=\footnotesize,align=center,inner sep=5pt,text width=3.9cm},
+ dec/.style={draw=gry,diamond,aspect=2,fill=gray!12,font=\footnotesize,align=center,inner sep=1pt},
+ flow/.style={-{Stealth[length=2.2mm]},thick},
+ lab/.style={font=\footnotesize,fill=white,inner sep=1pt}]
+% UC-03 activity diagram: search by ingredients. Blue = user action, green = system action.
+\node[circle,fill=black,minimum size=5mm] (s) at (0,0) {};
+\node[act=app] (a1) at (0,-1.5) {User selects\\"What can I make?"};
+\node[act=core] (a2) at (0,-3.2) {System matches pantry\\against recipe catalog};
+\node[act=core] (a3) at (0,-4.9) {System ranks recipes by\\\% ingredients on hand};
+\node[dec] (d1) at (0,-7.1) {Any recipe meets\\a minimum match?};
+\node[act=core] (no) at (-3.6,-9.4) {System shows closest\\matches + missing items};
+\node[act=core] (yes) at (3.6,-9.4) {System displays ranked,\\filtered recipe list};
+\node[act=app] (a4) at (0,-11.6) {User optionally filters by\\time, difficulty, equipment};
+\node[act=app] (a5) at (0,-13.3) {User selects a recipe\\(continues to UC-04)};
+\node[circle,draw,thick,minimum size=6mm,inner sep=0] (e) at (0,-14.9) {};
+\node[circle,fill=black,minimum size=3.4mm] at (e) {};
+\draw[flow] (s) -- (a1); \draw[flow] (a1) -- (a2); \draw[flow] (a2) -- (a3); \draw[flow] (a3) -- (d1);
+\draw[flow] (d1.west) -| node[lab,pos=0.2,above]{no} (no.north);
+\draw[flow] (d1.east) -| node[lab,pos=0.2,above]{yes} (yes.north);
+\draw[flow] (no.south) |- (a4.west);
+\draw[flow] (yes.south) |- (a4.east);
+\draw[flow] (a4) -- (a5); \draw[flow] (a5) -- (e);
+\end{tikzpicture}
+\end{document}

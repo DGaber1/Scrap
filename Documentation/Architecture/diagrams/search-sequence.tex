@@ -1,0 +1,36 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,calc}
+% UML sequence diagram: UC-03 search by ingredients.
+% Lifelines are at x = 0,2.9,5.8,8.7,11.6,14.5 (cm); time runs downward.
+\tikzset{
+ head/.style={draw,fill=white,font=\scriptsize,inner sep=3pt},
+ msg/.style={-{Stealth[length=2mm]},thick},
+ ret/.style={-{Stealth[length=2mm,open]},dashed},
+ lab/.style={font=\scriptsize,fill=white,inner sep=1pt},
+ act/.style={draw,fill=white,minimum width=2.5mm}}
+\begin{document}
+\begin{tikzpicture}
+\foreach \x/\n in {0/ScpHomeView,2.9/ScpHomeViewModel,5.8/ScpKitchenRepository,8.7/ScpRecipeRepository,11.6/ScpRecipeMatcher,14.5/ScpRecipeFilter}{
+  \node[head] (h\x) at (\x,0) {\underline{:\n}};
+  \draw[dotted] (\x,-0.3) -- (\x,-6.6);}
+% activation bars
+\node[act,anchor=north,minimum height=6.0cm] at (0,-0.5) {};
+\node[act,anchor=north,minimum height=5.3cm] at (2.9,-0.9) {};
+\node[act,anchor=north,minimum height=0.5cm] at (5.8,-1.5) {};
+\node[act,anchor=north,minimum height=0.5cm] at (8.7,-2.5) {};
+\node[act,anchor=north,minimum height=0.5cm] at (11.6,-3.5) {};
+\node[act,anchor=north,minimum height=0.5cm] at (14.5,-4.5) {};
+% messages
+\draw[msg] (0.15,-0.9) -- node[lab,above]{search(query)} (2.75,-0.9);
+\draw[msg] (3.05,-1.5) -- node[lab,above]{loadKitchen()} (5.65,-1.5);
+\draw[ret] (5.65,-2.0) -- node[lab,above]{ScpKitchen} (3.05,-2.0);
+\draw[msg] (3.05,-2.5) -- node[lab,above]{searchByIngredients(kitchen.items)} (8.55,-2.5);
+\draw[ret] (8.55,-3.0) -- node[lab,above]{[ScpRecipe]} (3.05,-3.0);
+\draw[msg] (3.05,-3.5) -- node[lab,above]{rank(recipes, in: kitchen)} (11.45,-3.5);
+\draw[ret] (11.45,-4.0) -- node[lab,above]{[ScpRankedRecipe]} (3.05,-4.0);
+\draw[msg] (3.05,-4.5) -- node[lab,above]{apply(filters, to: ranked)} (14.35,-4.5);
+\draw[ret] (14.35,-5.0) -- node[lab,above]{[ScpRankedRecipe]} (3.05,-5.0);
+\draw[ret] (2.75,-5.5) -- node[lab,above]{ScpViewState} (0.15,-5.5);
+\end{tikzpicture}
+\end{document}

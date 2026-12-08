@@ -1,0 +1,32 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage[none]{hyphenat}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,fit,backgrounds}
+\definecolor{app}{HTML}{1F4E79}\definecolor{core}{HTML}{2E7D32}\definecolor{gry}{HTML}{5A5A5A}\definecolor{ext}{HTML}{7E2D2D}
+\begin{document}
+\begin{tikzpicture}[
+ act/.style={draw=#1,rounded corners=4pt,fill=#1!10,font=\footnotesize,align=center,inner sep=5pt,text width=4.2cm},
+ dec/.style={draw=gry,diamond,aspect=2,fill=gray!12,font=\footnotesize,align=center,inner sep=1pt},
+ flow/.style={-{Stealth[length=2.2mm]},thick},
+ lab/.style={font=\footnotesize,fill=white,inner sep=1pt}]
+% UC-11 activity diagram: add pantry items by photo. Blue = user action, green = system action.
+\node[circle,fill=black,minimum size=5mm] (s) at (0,0) {};
+\node[act=app] (a1) at (0,-1.4) {User selects "Add by photo"};
+\node[act=app] (a2) at (0,-3.0) {User takes or uploads\\a photo of ingredients};
+\node[act=core] (a3) at (0,-4.7) {System identifies candidate\\ingredients from the photo};
+\node[dec] (d1) at (0,-6.9) {Any items\\confidently identified?};
+\node[act=core] (no) at (-3.8,-9.2) {System prompts manual\\entry (UC-02)};
+\node[act=core] (yes) at (3.8,-9.2) {System lists items\\for confirmation};
+\node[act=app] (a4) at (3.8,-11.2) {User edits or removes items\\and confirms};
+\node[act=core] (a5) at (0,-13.2) {System adds confirmed\\items to the pantry};
+\node[circle,draw,thick,minimum size=6mm,inner sep=0] (e) at (0,-14.8) {};
+\node[circle,fill=black,minimum size=3.4mm] at (e) {};
+\draw[flow] (s) -- (a1); \draw[flow] (a1) -- (a2); \draw[flow] (a2) -- (a3); \draw[flow] (a3) -- (d1);
+\draw[flow] (d1.west) -| node[lab,pos=0.2,above]{no} (no.north);
+\draw[flow] (d1.east) -| node[lab,pos=0.2,above]{yes} (yes.north);
+\draw[flow] (yes) -- (a4);
+\draw[flow] (a4.south) |- (a5.east);
+\draw[flow] (no.south) |- (a5.west);
+\draw[flow] (a5) -- (e);
+\end{tikzpicture}
+\end{document}

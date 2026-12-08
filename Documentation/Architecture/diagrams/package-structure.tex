@@ -1,0 +1,53 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage[none]{hyphenat}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,fit,backgrounds}
+\definecolor{app}{HTML}{1F4E79}\definecolor{core}{HTML}{2E7D32}\definecolor{gry}{HTML}{5A5A5A}\definecolor{ext}{HTML}{7E2D2D}
+\begin{document}
+\begin{tikzpicture}[
+ pk/.style={draw=#1,fill=white,font=\footnotesize,align=center,inner sep=4pt,minimum height=1.1cm,minimum width=2.4cm},
+ dep/.style={-{Stealth[open,length=2.4mm]},dashed,thick},
+ real/.style={-{Triangle[open,length=3mm,width=3mm]},dashed,thick}]
+% UML package diagram. Dashed open arrow = dependency; dashed hollow triangle = realizes a protocol.
+% ---- module backgrounds
+\draw[app,thick,rounded corners=6pt,fill=app!9] (-1.6,0.9) rectangle (19.6,-3.4);
+\node[anchor=north west,font=\footnotesize] at (-1.4,0.8) {{\guillemotleft}module{\guillemotright} \textbf{ScrapApp} -- Xcode app target (built on the borrowed Mac)};
+\draw[core,thick,rounded corners=6pt,fill=core!9] (-1.6,-4.6) rectangle (19.6,-10.6);
+\node[anchor=north west,font=\footnotesize] at (-1.4,-4.7) {{\guillemotleft}module{\guillemotright} \textbf{ScrapCore} -- Swift package (builds and tests on any machine)};
+\draw[ext,thick,dashed,rounded corners=6pt] (-1.6,-11.8) rectangle (21.8,-14.6);
+\node[anchor=north west,font=\footnotesize] at (-1.4,-11.9) {\textbf{External services and Apple frameworks}};
+% ---- ScrapApp
+\node[pk=app] (App) at (8,-0.4) {App\\(ScrapMain, ScpAppDependencies)};
+\node[pk=app] (Feat) at (1.6,-2.6) {Features\\(one folder per screen:\\View + ViewModel)};
+\node[pk=app] (Data) at (13,-2.6) {Data\\(Supabase*, SwiftData*,\\Notification adapters)};
+\node[pk=app] (DS) at (7.4,-2.6) {DesignSystem};
+% ---- ScrapCore
+\node[pk=core] (Mat) at (1.6,-6.2) {Matching};
+\node[pk=core] (Gro) at (4.6,-6.2) {GroceryList};
+\node[pk=core] (Sca) at (7.6,-6.2) {Scaling};
+\node[pk=core] (Acc) at (10.1,-6.2) {Access};
+\node[pk=core] (Rep) at (13,-6.2) {Repositories\\(protocols only)};
+\node[pk=core] (Net) at (17.4,-6.2) {Networking\\(ScpSpoonacularRecipeClient)};
+\node[pk=core,minimum width=14.2cm] (Mod) at (7.4,-9.0) {Models};
+% ---- external
+\node[pk=ext] (Sup) at (1.6,-13.0) {Supabase};
+\node[pk=ext] (UN) at (5.8,-13.0) {UserNotifications / APNs};
+\node[pk=ext] (Spo) at (17.4,-13.0) {Spoonacular API};
+\node[pk=ext] (SD) at (20.5,-9.0) {SwiftData};
+% ---- dependencies
+\draw[dep] (App.south) -- ++(0,-0.5) -| (Feat.north);
+\draw[dep] (App.south) -- ++(0,-0.5) -| (Data.north);
+\draw[dep] (App.south) -- ++(0,-0.5) -| (DS.north);
+\draw[dep] (Feat.south) -- (Mat.north);
+\draw[dep] (Feat.south east) -- ++(0,-0.6) -| ($(Rep.north west)+(0.3,0)$);
+\draw[real] (Data.south) -- (Rep.north);
+\draw[real] (Net.west) -- (Rep.east);
+\draw[dep] (Mat.south) -- ($(Mat.south |- Mod.north)$);
+\draw[dep] (Gro.south) -- ($(Gro.south |- Mod.north)$);
+\draw[dep] (Sca.south) -- ($(Sca.south |- Mod.north)$);
+\draw[dep] (Acc.south) -- ($(Acc.south |- Mod.north)$);
+\draw[dep] (Rep.south) -- (Rep.south |- Mod.north);
+\draw[dep] (Net.south) -- (Spo.north);
+\draw[dep] (Data.east) -- (20.5,-2.6) -- (SD.north);
+\end{tikzpicture}
+\end{document}

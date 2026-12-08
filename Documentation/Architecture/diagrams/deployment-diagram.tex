@@ -1,0 +1,40 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage[none]{hyphenat}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,calc}
+\definecolor{app}{HTML}{1F4E79}\definecolor{core}{HTML}{2E7D32}\definecolor{gry}{HTML}{5A5A5A}
+\tikzset{
+ art/.style={draw=#1,thick,fill=white,font=\scriptsize,text width=4.6cm,align=left,inner sep=3pt,anchor=north west},
+ path/.style={thick},
+ lab/.style={font=\scriptsize,fill=white,inner sep=1.5pt,align=center}}
+% \cuboid{color}{dash}{x}{y}{w}{h}{title}  (x,y = bottom-left of front face)
+\newcommand{\cuboid}[7]{%
+  \def\d{0.45}
+  \draw[#1,thick,#2,fill=#1!22] (#3,#4+#6) -- (#3+\d,#4+#6+\d) -- (#3+#5+\d,#4+#6+\d) -- (#3+#5,#4+#6) -- cycle;
+  \draw[#1,thick,#2,fill=#1!38] (#3+#5,#4+#6) -- (#3+#5+\d,#4+#6+\d) -- (#3+#5+\d,#4+\d) -- (#3+#5,#4) -- cycle;
+  \draw[#1,thick,#2,fill=#1!7] (#3,#4) rectangle (#3+#5,#4+#6);
+  \node[anchor=north west,font=\footnotesize,align=left] at (#3+0.1,#4+#6-0.05) {#7};}
+\begin{document}
+\begin{tikzpicture}
+% ---- communication paths first (nodes cover their ends)
+\draw[path] (6.4,-2.3) -- node[lab]{{\guillemotleft}HTTPS{\guillemotright}\\git push / pull} (10,-2.3);
+\draw[path] (3.2,-5.0) -- node[lab]{{\guillemotleft}USB or Wi-Fi{\guillemotright}\\Xcode run / install} (3.2,-6.6);
+\draw[path] (6.4,-8.9) -- node[lab]{{\guillemotleft}HTTPS, JSON{\guillemotright}} (10,-8.9);
+\draw[path,dashed,gray] (6.4,-11.2) -- node[lab]{{\guillemotleft}HTTPS{\guillemotright} (planned)} (10,-11.2);
+% ---- nodes
+\cuboid{app}{}{0}{-5}{6.4}{5}{{\guillemotleft}device{\guillemotright} \textbf{Team MacBook}\\ {\scriptsize macOS, Xcode 26}}
+\node[art=app] at (0.4,-1.3) {{\guillemotleft}artifact{\guillemotright} \textbf{ScrapApp}\\ SwiftUI Xcode project};
+\node[art=core] at (0.4,-2.55) {{\guillemotleft}artifact{\guillemotright} \textbf{ScrapCore}\\ Swift package};
+\node[art=gry] at (0.4,-3.8) {{\guillemotleft}artifact{\guillemotright} \textbf{local Git clone}};
+\cuboid{gry}{}{10}{-5}{6.4}{5}{{\guillemotleft}execution environment{\guillemotright} \textbf{GitHub}\\ {\scriptsize Dgaber1/Scrap}}
+\node[art=gry] at (10.4,-1.3) {{\guillemotleft}artifact{\guillemotright} \textbf{Repository} (main)\\ source, report, slides};
+\node[art=gry] at (10.4,-2.55) {{\guillemotleft}artifact{\guillemotright} \textbf{build-report.yml}\\ GitHub Actions workflow};
+\node[art=gry] at (10.4,-3.8) {{\guillemotleft}artifact{\guillemotright} \textbf{Scrap-Report-v1.36.N.zip}};
+\cuboid{app}{}{0}{-12.6}{6.4}{6}{{\guillemotleft}device{\guillemotright} \textbf{iPhone or Simulator}\\ {\scriptsize iOS 17+}}
+\node[art=app] at (0.4,-8.0) {{\guillemotleft}artifact{\guillemotright} \textbf{Scrap.app} (Alpha 1.36.N)\\ ScrapApp with ScrapCore};
+\node[art=app] at (0.4,-9.35) {{\guillemotleft}artifact{\guillemotright} \textbf{UserDefaults}\\ pantry, saved recipes, list};
+\node[art=app] at (0.4,-10.7) {{\guillemotleft}artifact{\guillemotright} \textbf{Vision text recognition}\\ reads receipts on the device};
+\cuboid{core}{}{10}{-9.2}{6.4}{2.4}{{\guillemotleft}web service{\guillemotright} \textbf{Spoonacular API}\\ {\scriptsize recipe search and details}}
+\cuboid{gry}{dashed}{10}{-12.6}{6.4}{2.4}{{\guillemotleft}database{\guillemotright} \textbf{Supabase} (planned)\\ {\scriptsize accounts and community}}
+\end{tikzpicture}
+\end{document}

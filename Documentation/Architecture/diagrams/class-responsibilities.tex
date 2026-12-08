@@ -1,0 +1,64 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage[none]{hyphenat}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{app}{HTML}{1F4E79}\definecolor{appf}{HTML}{E8F0F7}
+\definecolor{core}{HTML}{2E7D32}\definecolor{coref}{HTML}{DCEFDC}
+\tikzset{
+ cls/.style={draw,rectangle,fill=white,text width=4.6cm,inner sep=3pt,align=left,font=\footnotesize,minimum height=2.0cm,anchor=north west},
+ a/.style={cls,draw=app,thick}, c/.style={cls,draw=core,thick},
+ assoc/.style={-{Stealth[open,length=2.4mm,width=2.4mm]},thick},
+ dep/.style={-{Stealth[open,length=2.4mm,width=2.4mm]},thick,dashed},
+ real/.style={-{Triangle[open,length=3mm,width=3mm]},thick,dashed},
+ el/.style={font=\scriptsize,fill=white,inner sep=1pt}}
+\newcommand{\cbox}[7]{\node[#1] (#2) at (#3,#4) {{\scriptsize\color{gray}#5}\\[-1pt]\textbf{#6}\\[1pt]#7};}
+% association with role name (above) and multiplicity (below), both near the arrow head
+\newcommand{\assoc}[4]{\draw[assoc] (#1.east) -- (#2.west) node[pos=0.72,above,el]{#3} node[pos=0.88,below,el]{#4};}
+\begin{document}
+\begin{tikzpicture}
+\draw[app,thick,rounded corners,fill=appf!50] (-0.3,0.9) rectangle (11.1,-12.2);
+\draw[core,thick,rounded corners,fill=coref!40] (12.7,0.9) rectangle (24.3,-12.2);
+\node[anchor=north west,font=\small,text=app] at (-0.1,0.85) {\textbf{\guillemotleft module\guillemotright\ ScrapApp} \ (SwiftUI app, needs a Mac)};
+\node[anchor=north west,font=\small,text=core] at (12.9,0.85) {\textbf{\guillemotleft module\guillemotright\ ScrapCore} \ (Swift package, no UI)};
+% rows y: 0, -2.8, -5.6, -8.8     cols x: 0, 5.8 | 12.4, 18.0
+\cbox{a}{hv}{0}{0}{ScrapApp.Features.Home}{ScpHomeView}{Shows ingredient search, ranked recipe cards and filters.}
+\cbox{a}{hvm}{6.2}{0}{ScrapApp.Features.Home}{ScpHomeViewModel}{Finds recipes for the kitchen, ranks them, applies filters.}
+\cbox{a}{gvm}{0}{-2.8}{ScrapApp.Features.GroceryList}{ScpGroceryListViewModel}{Keeps the shopping list; adds what a recipe is missing.}
+\cbox{a}{dvm}{0}{-5.6}{ScrapApp.Features.RecipeDetail}{ScpRecipeDetailViewModel}{Loads one recipe, rescales servings, lists swaps.}
+\cbox{a}{dep}{0}{-8.8}{ScrapApp.App}{ScpAppDependencies}{Creates repositories and services once and injects them.}
+\cbox{a}{ri}{6.2}{-8.8}{ScrapApp.Data}{ScpSpoonacularRecipeRepository}{Implements the recipe repository using the Spoonacular client.}
+\cbox{c}{mt}{13.0}{0}{ScrapCore.Matching}{ScpRecipeMatcher}{Ranks recipes by \% of ingredients you have on hand.}
+\cbox{c}{rk}{19.2}{0}{ScrapCore.Matching \ \guillemotleft model\guillemotright}{ScpRankedRecipe}{Ranking result: recipe, match \%, missing items, estimated cost.}
+\cbox{c}{bd}{13.0}{-2.8}{ScrapCore.GroceryList}{ScpGroceryListBuilder}{Builds and merges grocery lists from missing ingredients.}
+\cbox{c}{ft}{19.2}{-2.8}{ScrapCore.Matching}{ScpRecipeFilter}{Applies time, difficulty, diet, meal and cuisine filters and sort.}
+\cbox{c}{sf}{13.0}{-5.6}{ScrapCore.Matching}{ScpSubstitutionFinder}{Finds swaps with ratios, filtered by diet and what you own.}
+\cbox{c}{rr}{13.0}{-8.8}{ScrapCore.Repositories \ \guillemotleft protocol\guillemotright}{ScpRecipeRepository}{The recipe source the app depends on: search by ingredients, fetch by ID.}
+\cbox{c}{cl}{19.2}{-8.8}{ScrapCore.Networking}{ScpSpoonacularRecipeClient}{Calls Spoonacular over HTTPS and decodes JSON.}
+% associations (role name + multiplicity)
+\assoc{hv}{hvm}{home}{1}
+\assoc{hvm}{mt}{matcher}{1}
+\assoc{gvm}{bd}{builder}{1}
+\assoc{dvm}{sf}{substitutionFinder}{1}
+% HomeViewModel -> RecipeRepository (association, routed below the rows)
+\coordinate (ch) at (0,-8.3); \coordinate (cw) at (0,-2.45);
+\coordinate (p1) at ($(hvm.south)+(-0.6,0)$);
+\draw[assoc] (p1) -- (p1 |- ch) -- (rr.north |- ch) -- (rr.north);
+\node[el,anchor=south west] at ($(p1 |- ch)+(1.0,0.0)$) {recipeRepository};
+\node[el,anchor=north east] at ($(rr.north)+(-0.1,0.02)$) {1};
+% dependencies
+\coordinate (p2) at ($(hvm.south)+(0.6,0)$);
+\draw[dep] (p2) -- (p2 |- cw) -- (ft.north |- cw) -- (ft.north);
+\node[el,anchor=south west] at ($(ft.north |- cw)+(-3.0,0)$) {\guillemotleft use\guillemotright};
+\draw[dep] (mt.east) -- (rk.west) node[midway,above,el]{\guillemotleft create\guillemotright};
+\draw[dep] (dep.east) -- (ri.west) node[midway,above,el]{\guillemotleft create\guillemotright};
+% realization: implements the protocol
+\draw[real] (ri.east) -- (rr.west);
+% association ri -> client
+\coordinate (cb) at (0,-11.5);
+\draw[assoc] (ri.south) -- (ri.south |- cb) -- (cl.south |- cb) -- (cl.south);
+\node[el,anchor=south west] at ($(ri.south |- cb)+(1.5,0)$) {client};
+\node[el,anchor=north east] at ($(cl.south)+(-0.1,-0.02)$) {1};
+% legend
+\node[font=\footnotesize,anchor=west,align=left] at (0,-12.8) {solid open arrow: association (role name, multiplicity) \quad dashed open arrow: dependency (\guillemotleft use\guillemotright, \guillemotleft create\guillemotright) \quad dashed hollow triangle: realization (implements the protocol)};
+\end{tikzpicture}
+\end{document}

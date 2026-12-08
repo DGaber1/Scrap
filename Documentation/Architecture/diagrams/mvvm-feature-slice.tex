@@ -1,0 +1,42 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage[none]{hyphenat}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,calc,positioning,shapes.multipart}
+\definecolor{app}{HTML}{1F4E79}\definecolor{core}{HTML}{2E7D32}\definecolor{gry}{HTML}{5A5A5A}
+\begin{document}
+\begin{tikzpicture}[
+ cls/.style={rectangle split,rectangle split parts=#1,draw=black!70,fill=white,font=\scriptsize,align=left,inner sep=3pt,anchor=north west},
+ dep/.style={-{Stealth[open,length=2.4mm]},thick},
+ real/.style={-{Triangle[open,length=3mm,width=3mm]},dashed,thick},
+ lab/.style={font=\scriptsize,fill=white,inner sep=1pt,align=center}]
+% UML class diagram: one feature slice (Home) through the MVVM layers.
+\draw[app,thick,rounded corners=6pt,fill=app!9] (-0.6,1.2) rectangle (14.2,-13.9);
+\node[anchor=north west,font=\footnotesize\bfseries] at (-0.4,1.1) {ScrapApp};
+\draw[core,thick,rounded corners=6pt,fill=core!9] (17.0,1.2) rectangle (30.4,-13.9);
+\node[anchor=north west,font=\footnotesize\bfseries] at (17.2,1.1) {ScrapCore};
+\node[cls=2,text width=5.6cm,rectangle split part fill={app!15,white}] (HV) at (0,-0.2) {\textit{View}\\\textbf{ScpHomeView}\nodepart{second}@State viewModel: ScpHomeViewModel\\body: some View};
+\node[cls=3,text width=5.6cm,rectangle split part fill={app!15,white,white}] (VM) at (8,-0.2) {\textit{@MainActor @Observable}\\\textbf{ScpHomeViewModel}\nodepart{second}state: ScpViewState<[ScpRankedRecipe]>\\query: String\\filters: ScpRecipeFilterOptions\nodepart{third}loadRecommendations() async\\search(\_ query: String) async\\applyFilters(\_:)};
+\node[cls=2,text width=5.6cm,rectangle split part fill={app!15,white}] (CR) at (8,-8.4) {\textbf{ScpCachedRecipeRepository}\nodepart{second}remote: ScpSpoonacularRecipeClient\\cache: ScpSwiftDataRecipeCache};
+\node[cls=1,text width=5.6cm,rectangle split part fill={app!15}] (SK) at (8,-11.6) {\textbf{ScpSupabaseKitchenRepository}};
+\node[cls=2,text width=11.6cm,rectangle split part fill={core!15,white}] (Mat) at (18,-0.2) {\textbf{ScpRecipeMatcher}\nodepart{second}rank(\_ recipes: [ScpRecipe], in kitchen: ScpKitchen) -> [ScpRankedRecipe]};
+\node[cls=2,text width=11.6cm,rectangle split part fill={core!15,white}] (Fil) at (18,-2.6) {\textbf{ScpRecipeFilter}\nodepart{second}apply(\_ options: ScpRecipeFilterOptions, to: [ScpRankedRecipe]) -> [ScpRankedRecipe]};
+\node[cls=2,text width=11.6cm,rectangle split part fill={core!15,white}] (RR) at (18,-8.4) {\textit{{\guillemotleft}protocol{\guillemotright}}~\textbf{ScpRecipeRepository}\nodepart{second}searchByIngredients(\_:) async throws -> [ScpRecipe]};
+\node[cls=2,text width=11.6cm,rectangle split part fill={core!15,white}] (KR) at (18,-11.6) {\textit{{\guillemotleft}protocol{\guillemotright}}~\textbf{ScpKitchenRepository}\nodepart{second}loadKitchen() async throws -> ScpKitchen};
+% ---- links (orthogonal only)
+\coordinate (tRR) at ($(RR.north west)+(0,-0.3)$);
+\coordinate (tKR) at ($(KR.north west)+(0,-0.3)$);
+\coordinate (rRR) at ($(RR.south west)+(0,0.25)$);
+\coordinate (rKR) at ($(KR.south west)+(0,0.25)$);
+\coordinate (bus) at (15.0,0);
+\draw[dep] (HV.east |- VM.west) -- node[lab,above]{observes /\\calls intents} (VM.west);
+\draw[thick] (VM.east) -- (bus |- VM.east);
+\draw[thick] (bus |- Mat.west) -- (bus |- tKR);
+\draw[dep] (bus |- Mat.west) -- (Mat.west);
+\draw[dep] (bus |- Fil.west) -- (Fil.west);
+\draw[dep] (bus |- tRR) -- (tRR);
+\draw[dep] (bus |- tKR) -- (tKR);
+\coordinate (bus2) at (16.3,0);
+\draw[real] (CR.east) -- node[lab,above,pos=0.25]{conforms} (bus2 |- CR.east) -- (bus2 |- rRR) -- (rRR);
+\draw[real] (SK.east) -- node[lab,above,pos=0.25]{conforms} (bus2 |- SK.east) -- (bus2 |- rKR) -- (rKR);
+\end{tikzpicture}
+\end{document}

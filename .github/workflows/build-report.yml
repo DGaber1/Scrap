@@ -39,6 +39,9 @@ jobs:
             texlive-science texlive-pictures texlive-bibtex-extra texlive-xetex \
             lmodern latexmk
 
+      - name: Build diagrams (TikZ source to vector PDF)
+        run: bash "$REPORT_DIR/diagrams/build-diagrams.sh"
+
       - name: Build PDF
         working-directory: ${{ env.REPORT_DIR }}
         run: |

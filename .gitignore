@@ -4,3 +4,6 @@ DerivedData/
 .DS_Store
 Secrets.plist
 *.broken
+
+# Generated from Documentation/Architecture/diagrams/*.tex by build-diagrams.sh
+Documentation/Architecture/figures/uml/*.pdf

@@ -1,0 +1,49 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage[none]{hyphenat}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,shapes.multipart,fit,backgrounds}
+\definecolor{app}{HTML}{1F4E79}\definecolor{core}{HTML}{2E7D32}\definecolor{gry}{HTML}{5A5A5A}
+\begin{document}
+\begin{tikzpicture}[
+ % cls/#1 = colour; text width of both parts set per node
+ cls/.style={rectangle split,rectangle split parts=2,draw=#1,fill=white,font=\scriptsize,align=left,text width=5.9cm,inner sep=3pt,anchor=north west,
+   rectangle split part fill={#1!14,white}},
+ comp/.style={{Diamond[length=3.4mm,width=2.4mm,fill=black]}-,thick},
+ assoc/.style={-{Stealth[open,length=2.2mm]},thick},
+ mult/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+% UML domain model: ScrapCore value types. Blue = stored data, green = computed results, grey = enumerations.
+% Row 0
+\node[cls=app] (User) at (0,0) {\textbf{ScpUser}\nodepart{second}id: UUID\\username: String\\isAdmin: Bool};
+\node[cls=app] (Kit) at (8,0) {\textbf{ScpKitchen}\nodepart{second}ownerID: UUID\\items: [ScpPantryItem]\\equipment: Set<ScpEquipment>\\restrictions: Set<ScpDietaryRestriction>};
+\node[cls=app] (Pan) at (16,0) {\textbf{ScpPantryItem}\nodepart{second}id: UUID\\ingredient: ScpIngredient\\location: ScpStorageLocation\\quantity: ScpQuantity?\\expiresOn: Date?};
+\node[cls=app] (Ing) at (24,0) {\textbf{ScpIngredient}\nodepart{second}id: Int  // Spoonacular id\\name: String};
+\node[cls=app] (Qty) at (32,0) {\textbf{ScpQuantity}\nodepart{second}amount: Double\\unit: ScpMeasurementUnit};
+\node[cls=core] (Sub) at (24,5.4) {\textbf{ScpSubstitution}\nodepart{second}original: ScpIngredient\\substitute: ScpIngredient\\isInKitchen: Bool};
+% Row 1
+\node[cls=app] (GL) at (0,-5.2) {\textbf{ScpGroceryList}\nodepart{second}id: UUID\\ownerID: UUID?  // nil = guest\\createdAt: Date\\items: [ScpGroceryListItem]};
+\node[cls=app] (Subm) at (8,-5.2) {\textbf{ScpRecipeSubmission}\nodepart{second}recipe: ScpRecipe\\authorID: UUID\\status: ScpSubmissionStatus};
+\node[cls=app] (Rec) at (16,-5.2) {\textbf{ScpRecipe}\nodepart{second}id: ScpRecipeID\\title: String\\source: ScpRecipeSource\\servings: Int\\totalTimeMinutes: Int\\mealTypes: Set<ScpMealType>\\cuisine: ScpCuisine?\\dietaryTags: Set<ScpDietaryRestriction>\\requiredEquipment: Set<ScpEquipment>\\steps: [String]};
+\node[cls=app] (RI) at (24,-5.2) {\textbf{ScpRecipeIngredient}\nodepart{second}ingredient: ScpIngredient\\quantity: ScpQuantity};
+% Row 2
+\node[cls=app] (GLI) at (0,-11.4) {\textbf{ScpGroceryListItem}\nodepart{second}id: UUID\\name: String\\quantity: ScpQuantity?\\isChecked: Bool\\recipeID: ScpRecipeID?\\estimatedPrice: Decimal?};
+\node[cls=core] (RR) at (16,-11.4) {\textbf{ScpRankedRecipe}\nodepart{second}recipe: ScpRecipe\\matchPercent: Double\\missingIngredients: [ScpRecipeIngredient]\\missingEquipment: [ScpEquipment]\\estimatedMissingCost: Decimal?};
+\node[cls=gry] (En) at (24,-8.6) {{\guillemotleft}enum{\guillemotright} \textbf{value types}\nodepart{second}ScpStorageLocation \{ pantry, fridge \}\\ScpDietaryRestriction \{ dairyFree, glutenFree,\\\hspace*{1em}vegetarian, vegan, pescatarian \}\\ScpMealType \{ breakfast, lunch, dinner, dessert \}\\ScpCuisine \{ italian, asian, mediterranean, african,\\\hspace*{1em}american, hispanic, french, middleEastern \}\\ScpRecipeSource \{ spoonacular, community \}\\ScpSubmissionStatus \{ pending, approved, rejected \}\\ScpSessionState \{ guest, signedIn(ScpUser) \}};
+% ---- associations (all links orthogonal)
+\draw[comp] ($(User.north east)+(0,-0.6)$) -- node[mult,above]{1} node[mult,below]{owns 1} ($(Kit.north west)+(0,-0.6)$);
+\draw[comp] ($(Kit.north east)+(0,-0.6)$) -- node[mult,above]{0..*} ($(Pan.north west)+(0,-0.6)$);
+\draw[assoc] ($(Pan.north east)+(0,-0.6)$) -- ($(Ing.north west)+(0,-0.6)$);
+\draw[assoc] (Pan.north) -- ++(0,0.8) -| (Qty.north);
+\draw[comp] ($(Rec.north east)+(0,-0.6)$) -- node[mult,above]{1..*} ($(RI.north west)+(0,-0.6)$);
+\draw[assoc] (RI.north) -- (Ing.south);
+\draw[assoc] ($(RI.north east)+(0,-0.6)$) -| (Qty.south);
+\draw[assoc] (Sub.south) -- (Ing.north);
+\draw[assoc] ($(Subm.north east)+(0,-0.6)$) -- ($(Rec.north west)+(0,-0.6)$);
+\draw[assoc] (RR.north) -- node[mult,right]{wraps} (Rec.south);
+\draw[assoc,dashed] (User.south) -- node[mult,right]{0..*} (GL.north);
+\draw[comp] (GL.south) -- node[mult,right]{0..*} (GLI.north);
+% line hop: the ScpPantryItem->ScpQuantity link passes over the ScpSubstitution link
+\draw[white,line width=3pt] ($(Ing.north)+(-0.2,0.8)$) -- ($(Ing.north)+(0.2,0.8)$);
+\draw[assoc,-] (Sub.south) -- ($(Ing.north)+(0,0.8)$);
+\draw[thick] ($(Ing.north)+(-0.2,0.8)$) arc[start angle=180,end angle=0,radius=0.2];
+\end{tikzpicture}
+\end{document}
