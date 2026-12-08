@@ -50,7 +50,16 @@ jobs:
           makeindex SeniorDesignReportTemplate
           pdflatex -interaction=nonstopmode "$B"
           pdflatex -interaction=nonstopmode "$B"
-
+      - name: Test report build
+        working-directory: ${{ env.REPORT_DIR }}
+        run: |
+          test -s SeniorDesignReportTemplate.pdf || { echo "FAIL: no PDF"; exit 1; }
+          if grep -qE "undefined references|(Citation|Reference) .* undefined" SeniorDesignReportTemplate.log; then
+            grep -E "undefined" SeniorDesignReportTemplate.log | head
+            echo "FAIL: undefined references"; exit 1
+          fi
+          echo "PASS: PDF built, no undefined references"
+          
       - name: Package versioned ZIP
         run: |
           V=${{ steps.ver.outputs.version }}
