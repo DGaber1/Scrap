@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import ScrapCore
 
 /// Profile tab: your account, My Kitchen, and saved recipes.
@@ -45,6 +45,13 @@ struct ScpProfileView: View {
                     } label: {
                         Label("Saved recipes", systemImage: "heart")
                     }
+                }
+                .listRowBackground(ScpColor.card)
+
+                Section {
+                    Text(ScpAppVersion.display)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
                 .listRowBackground(ScpColor.card)
             }
